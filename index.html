@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827"><title>NutriTrack</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{font-family:system-ui,sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}
+body{margin:0}header{background:#101827;color:white;padding:22px max(18px,calc((100% - 900px)/2))}
+main{max-width:900px;margin:22px auto;padding:0 16px}.card{background:white;border:1px solid #e4e9f0;border-radius:14px;padding:18px;margin:14px 0}
+h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 12px}label{display:block;font-weight:600;margin:10px 0 5px}
+input,select,textarea,button{font:inherit;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px}
+button{background:#2563eb;color:white;border:0;font-weight:650;margin-top:10px}button.secondary{background:#e8eef8;color:#172033}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.muted{color:#64748b;font-size:14px}
+.row{display:flex;gap:8px;align-items:center}.row button{width:auto}.hidden{display:none!important}
+.item{border-top:1px solid #e5eaf1;padding:10px 0}.status{padding:9px;border-radius:8px;background:#eff6ff;color:#1d4ed8;margin:10px 0}
+</style></head><body>
+<header><h1>NutriTrack</h1><div>Organize sua alimentação e hidratação com equilíbrio.</div></header>
+<main><div id="status" class="status">Conectando ao Supabase...</div>
+<section class="card" id="auth"><h2>Entrar ou criar conta</h2>
+<label for="email">E-mail</label><input id="email" type="email" autocomplete="email">
+<label for="password">Senha</label><input id="password" type="password" autocomplete="current-password">
+<div class="grid"><button id="signup">Criar conta</button><button id="login" class="secondary">Entrar</button></div></section>
+<section id="app" class="hidden">
+<div class="card row"><div style="flex:1"><strong id="welcome">NutriTrack</strong><div class="muted">Seus registros pessoais</div></div><button id="logout" class="secondary">Sair</button></div>
+<section class="card"><h2>Registrar refeição</h2><div class="grid">
+<div><label for="mealDate">Data</label><input id="mealDate" type="date"></div>
+<div><label for="mealType">Tipo</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outro</option></select></div></div>
+<label for="description">O que você comeu?</label><input id="description" placeholder="Descreva a refeição">
+<label for="notes">Observações (opcional)</label><textarea id="notes" rows="2"></textarea><button id="saveMeal">Salvar refeição</button></section>
+<section class="card"><h2>Hidratação</h2><label for="glasses">Copos registrados hoje</label><input id="glasses" type="number" min="0" max="100" value="0"><button id="saveWater">Salvar hidratação</button></section>
+<section class="card"><h2>Histórico de refeições</h2><div id="mealsList" class="muted">Nenhuma refeição carregada.</div></section>
+</section></main>
+<script type="module">
+import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
+const statusEl=document.querySelector('#status'),authEl=document.querySelector('#auth'),appEl=document.querySelector('#app');
+const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const today=new Date().toLocaleDateString('en-CA');document.querySelector('#mealDate').value=today;
+function msg(s){statusEl.textContent=s}function show(session){authEl.classList.toggle('hidden',!!session);appEl.classList.toggle('hidden',!session)}
+async function loadMeals(){const {data,error}=await supabase.from('meals').select('*').order('meal_date',{ascending:false}).order('created_at',{ascending:false});
+if(error){msg('Erro ao carregar refeições: '+error.message);return}const list=document.querySelector('#mealsList');list.innerHTML='';
+if(!data?.length){list.textContent='Nenhuma refeição registrada ainda.';return}
+data.forEach(m=>{const d=document.createElement('div');d.className='item';const b=document.createElement('strong');b.textContent=m.meal_type+' — '+m.meal_date;const p=document.createElement('div');p.textContent=m.description;d.append(b,p);if(m.notes){const n=document.createElement('small');n.textContent=m.notes;d.append(n)}list.append(d)})}
+async function loadWater(){const {data,error}=await supabase.from('water_logs').select('glasses').eq('log_date',today).maybeSingle();if(error){msg('Erro na hidratação: '+error.message);return}document.querySelector('#glasses').value=data?.glasses??0}
+async function refresh(){const {data:{user}}=await supabase.auth.getUser();if(!user){show(null);return}show(user);document.querySelector('#welcome').textContent=user.email||'Minha conta';await loadMeals();await loadWater()}
+document.querySelector('#signup').onclick=async()=>{const email=document.querySelector('#email').value.trim(),password=document.querySelector('#password').value;const {error}=await supabase.auth.signUp({email,password});msg(error?'Erro no cadastro: '+error.message:'Cadastro enviado. Confira seu e-mail se a confirmação estiver ativada.')};
+document.querySelector('#login').onclick=async()=>{const email=document.querySelector('#email').value.trim(),password=document.querySelector('#password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){msg('Erro no login: '+error.message);return}msg('Login realizado.');await refresh()};
+document.querySelector('#logout').onclick=async()=>{await supabase.auth.signOut();msg('Você saiu da conta.');await refresh()};
+document.querySelector('#saveMeal').onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return msg('Entre na sua conta primeiro.');const description=document.querySelector('#description').value.trim();if(!description)return msg('Descreva a refeição.');const {error}=await supabase.from('meals').insert({user_id:user.id,meal_date:document.querySelector('#mealDate').value,meal_type:document.querySelector('#mealType').value,description,notes:document.querySelector('#notes').value.trim()});if(error)return msg('Erro ao salvar: '+error.message);document.querySelector('#description').value='';document.querySelector('#notes').value='';msg('Refeição salva.');await loadMeals()};
+document.querySelector('#saveWater').onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return msg('Entre na sua conta primeiro.');const glasses=Number(document.querySelector('#glasses').value);const {error}=await supabase.from('water_logs').upsert({user_id:user.id,log_date:today,glasses},{onConflict:'user_id,log_date'});msg(error?'Erro ao salvar hidratação: '+error.message:'Hidratação salva.')};
+supabase.auth.onAuthStateChange((_e,s)=>{show(s);if(s)setTimeout(refresh,0)});refresh().catch(e=>msg('Falha ao iniciar: '+e.message));
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
