@@ -1,0 +1,14 @@
+NUTRITRACK v0.10.1 — CORREÇÃO DE GRÁFICOS, TABELAS E INTERFACE
+
+Esta atualização mantém o perfil e acrescenta o acompanhamento visual diretamente no painel inicial, além da página Relatórios.
+
+INSTALAÇÃO
+1. Extraia este ZIP.
+2. No repositório GitHub, substitua index.html e sw.js pelos arquivos desta versão.
+3. Mantenha seu config.js atual, a pasta supabase e os arquivos SQL existentes.
+4. Faça commit das alterações e aguarde o GitHub Pages publicar.
+5. Abra o site com ?v=0101 no final do endereço e pressione Ctrl+Shift+R.
+
+Não execute SQL. Não apague tabelas nem dados.
+
+O gráfico compara a quantidade de refeições e registros de bebidas por dia nos últimos sete dias. A tabela mostra os valores registrados e o volume de bebidas. Se ainda não houver registros em algum dia, aparecerá zero.
