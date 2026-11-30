@@ -106,8 +106,8 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <section id="panel-foodbank" class="panel hidden">
  <div class="card">
   <span class="eyebrow">CATÁLOGO NUTRICIONAL</span><h2>Banco de alimentos</h2>
-  <p class="muted">Pesquise alimentos comuns, consulte valores aproximados por 100 g e envie uma porção diretamente para o registro da refeição.</p>
-  <div class="grid"><div><label for="foodSearch">Buscar alimento</label><input id="foodSearch" type="search" placeholder="Ex.: arroz, banana, frango..."></div><div><label for="foodCategory">Categoria</label><select id="foodCategory"><option value="all">Todas as categorias</option><option>Arroz e cereais</option><option>Feijões e leguminosas</option><option>Carnes e ovos</option><option>Leite e derivados</option><option>Frutas</option><option>Verduras e legumes</option><option>Pães e massas</option><option>Outros</option></select></div></div>
+  <p class="muted">Pesquise entre 597 alimentos da Tabela Brasileira de Composição de Alimentos (TACO), consulte nutrientes por 100 g e envie uma porção diretamente para a refeição.</p>
+  <div class="grid"><div><label for="foodSearch">Buscar alimento</label><input id="foodSearch" type="search" placeholder="Ex.: arroz, banana, frango..."></div><div><label for="foodCategory">Categoria</label><select id="foodCategory"><option value="all">Todas as categorias</option></select></div></div>
   <div class="foodbank-tools"><label class="favorite-toggle"><input id="showFoodFavorites" type="checkbox"> Mostrar apenas favoritos</label><span class="small" id="foodResultCount">Carregando catálogo...</span></div>
   <div id="foodBankResults" class="foodbank-grid"></div>
  </div>
@@ -224,57 +224,70 @@ const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), today=()=>new Date().toLocaleDateString('en-CA');
 let currentUser=null, mealsCache=[], itemsCache={}, drinksCache=[], customFoodsCache=[], foodFavoritesCache=[];
 
-const FOOD_BASE=[
-{id:'arroz-branco',name:'Arroz branco cozido',category:'Arroz e cereais',kcal:128,p:2.5,c:28.1,f:0.2},
-{id:'arroz-integral',name:'Arroz integral cozido',category:'Arroz e cereais',kcal:124,p:2.6,c:25.8,f:1.0},
-{id:'aveia',name:'Aveia em flocos',category:'Arroz e cereais',kcal:394,p:13.9,c:66.6,f:8.5},
-{id:'feijao-carioca',name:'Feijão carioca cozido',category:'Feijões e leguminosas',kcal:76,p:4.8,c:13.6,f:0.5},
-{id:'feijao-preto',name:'Feijão preto cozido',category:'Feijões e leguminosas',kcal:77,p:4.5,c:14.0,f:0.5},
-{id:'lentilha',name:'Lentilha cozida',category:'Feijões e leguminosas',kcal:93,p:6.3,c:16.3,f:0.5},
-{id:'frango-grelhado',name:'Peito de frango grelhado',category:'Carnes e ovos',kcal:159,p:32.0,c:0,f:2.5},
-{id:'carne-moida',name:'Carne bovina moída cozida',category:'Carnes e ovos',kcal:212,p:26.7,c:0,f:10.9},
-{id:'ovo-cozido',name:'Ovo cozido',category:'Carnes e ovos',kcal:146,p:13.3,c:0.6,f:9.5},
-{id:'tilapia',name:'Tilápia grelhada',category:'Carnes e ovos',kcal:128,p:26.0,c:0,f:2.7},
-{id:'leite-integral',name:'Leite integral',category:'Leite e derivados',kcal:61,p:3.2,c:4.7,f:3.3},
-{id:'iogurte-natural',name:'Iogurte natural integral',category:'Leite e derivados',kcal:51,p:4.1,c:1.9,f:3.0},
-{id:'queijo-minas',name:'Queijo minas frescal',category:'Leite e derivados',kcal:264,p:17.4,c:3.2,f:20.2},
-{id:'banana',name:'Banana-prata',category:'Frutas',kcal:98,p:1.3,c:26.0,f:0.1},
-{id:'maca',name:'Maçã com casca',category:'Frutas',kcal:56,p:0.3,c:15.2,f:0},
-{id:'laranja',name:'Laranja-pera',category:'Frutas',kcal:37,p:1.0,c:8.9,f:0.1},
-{id:'mamao',name:'Mamão papaia',category:'Frutas',kcal:40,p:0.5,c:10.4,f:0.1},
-{id:'abacate',name:'Abacate',category:'Frutas',kcal:96,p:1.2,c:6.0,f:8.4},
-{id:'brocolis',name:'Brócolis cozido',category:'Verduras e legumes',kcal:25,p:2.1,c:4.4,f:0.5},
-{id:'cenoura',name:'Cenoura cozida',category:'Verduras e legumes',kcal:30,p:0.8,c:6.7,f:0.2},
-{id:'batata-doce',name:'Batata-doce cozida',category:'Verduras e legumes',kcal:77,p:0.6,c:18.4,f:0.1},
-{id:'batata-inglesa',name:'Batata inglesa cozida',category:'Verduras e legumes',kcal:52,p:1.2,c:11.9,f:0},
-{id:'tomate',name:'Tomate cru',category:'Verduras e legumes',kcal:15,p:1.1,c:3.1,f:0.2},
-{id:'alface',name:'Alface',category:'Verduras e legumes',kcal:11,p:1.3,c:1.7,f:0.2},
-{id:'pao-frances',name:'Pão francês',category:'Pães e massas',kcal:300,p:8.0,c:58.6,f:3.1},
-{id:'macarrao-cozido',name:'Macarrão cozido',category:'Pães e massas',kcal:157,p:5.8,c:30.9,f:0.9},
-{id:'tapioca',name:'Tapioca (goma hidratada)',category:'Pães e massas',kcal:230,p:0.2,c:57.0,f:0},
-{id:'amendoim',name:'Amendoim torrado',category:'Outros',kcal:606,p:22.5,c:18.7,f:54.0},
-{id:'azeite',name:'Azeite de oliva',category:'Outros',kcal:884,p:0,c:0,f:100}
-];
-const foodStorageKey='nutritrack-foodbank-v011';
-function getFoodCatalog(){return [...FOOD_BASE,...customFoodsCache]}
+const TACO_API='https://brolesi.github.io/taco';
+const TACO_SOURCE='TACO 4ª edição · NEPA/UNICAMP';
+let tacoIndex=[], tacoDetails=new Map(), tacoPage=1, tacoRenderToken=0, tacoLoading=false;
+const TACO_PAGE_SIZE=24;
+function getFoodCatalog(){return [...tacoIndex.map(f=>({...f})),...customFoodsCache]}
 function getFoodFavorites(){return foodFavoritesCache}
+function tacoCategoryLabel(category){return category||'Outros'}
+async function loadTacoIndex(){
+ if(tacoIndex.length)return;
+ const response=await fetch(`${TACO_API}/foods.json`,{cache:'no-cache'});
+ if(!response.ok)throw new Error('Não foi possível acessar a base TACO agora. Verifique sua conexão e tente novamente.');
+ const payload=await response.json();
+ const rows=Array.isArray(payload)?payload:payload.foods;
+ if(!Array.isArray(rows)||rows.length<500)throw new Error('A fonte nutricional retornou um catálogo incompleto.');
+ tacoIndex=rows.map(x=>({id:`taco-${x.id}`,tacoId:Number(x.id),name:x.description,category:tacoCategoryLabel(x.category),source:TACO_SOURCE}));
+ const select=$('#foodCategory');
+ const selected=select.value;
+ select.replaceChildren(new Option('Todas as categorias','all'));
+ [...new Set([...tacoIndex.map(x=>x.category),...customFoodsCache.map(x=>x.category)])].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(c=>select.add(new Option(c,c)));
+ select.value=[...select.options].some(o=>o.value===selected)?selected:'all';
+ $('#foodResultCount').textContent=`${tacoIndex.length} alimentos na base TACO`;
+}
+async function getTacoDetails(food){
+ if(tacoDetails.has(food.tacoId))return tacoDetails.get(food.tacoId);
+ const response=await fetch(`${TACO_API}/foods/${food.tacoId}.json`);
+ if(!response.ok)throw new Error(`Não foi possível carregar os nutrientes de ${food.name}.`);
+ const d=await response.json();
+ const n=v=>v===null||v===undefined||!Number.isFinite(Number(v))?null:Number(v);
+ const detail={...food,kcal:n(d.energy_kcal),p:n(d.protein_g),c:n(d.carbohydrate_g),f:n(d.lipids_g),fiber:n(d.dietary_fiber_g),sodium:n(d.sodium_mg),calcium:n(d.calcium_mg),iron:n(d.iron_mg),source:TACO_SOURCE};
+ tacoDetails.set(food.tacoId,detail);return detail;
+}
 async function loadFoodBankData(){
  const [foods,favs]=await Promise.all([sb.from('user_foods').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}),sb.from('user_food_favorites').select('food_key').eq('user_id',currentUser.id)]);
  if(foods.error)throw foods.error;if(favs.error)throw favs.error;
- customFoodsCache=(foods.data||[]).map(x=>({id:'custom-'+x.id,name:x.name,category:x.category,kcal:Number(x.kcal),p:Number(x.protein_g),c:Number(x.carbs_g),f:Number(x.fat_g)}));
+ customFoodsCache=(foods.data||[]).map(x=>({id:'custom-'+x.id,name:x.name,category:x.category,kcal:Number(x.kcal),p:Number(x.protein_g),c:Number(x.carbs_g),f:Number(x.fat_g),source:'Cadastro pessoal'}));
  foodFavoritesCache=(favs.data||[]).map(x=>x.food_key);
 }
-function renderFoodBank(){
- const target=$('#foodBankResults');if(!target)return;
- const q=($('#foodSearch').value||'').trim().toLocaleLowerCase('pt-BR'),cat=$('#foodCategory').value,favs=getFoodFavorites(),onlyFav=$('#showFoodFavorites').checked;
- const foods=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||f.category===cat)&&(!onlyFav||favs.includes(f.id)));
- $('#foodResultCount').textContent=`${foods.length} alimento(s) encontrado(s)`;target.replaceChildren();
- if(!foods.length){target.innerHTML='<div class="food-empty">Nenhum alimento encontrado. Tente outro termo ou cadastre um alimento personalizado.</div>';return}
- foods.forEach(f=>{const card=document.createElement('article');card.className='food-card';const top=document.createElement('div');top.className='itemhead';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=f.name;const meta=document.createElement('div');meta.className='food-meta';meta.textContent=f.category+' · por 100 g';info.append(title,meta);const fav=document.createElement('button');fav.className='food-fav';fav.type='button';fav.textContent=favs.includes(f.id)?'★':'☆';fav.title='Favoritar';fav.onclick=async()=>{const next=getFoodFavorites();const i=next.indexOf(f.id);let r;if(i>=0){r=await sb.from('user_food_favorites').delete().eq('user_id',currentUser.id).eq('food_key',f.id);if(!r.error)foodFavoritesCache=next.filter(x=>x!==f.id)}else{r=await sb.from('user_food_favorites').insert({user_id:currentUser.id,food_key:f.id});if(!r.error)foodFavoritesCache=[...next,f.id]}if(r?.error){msg('Não foi possível atualizar favorito: '+r.error.message);return}renderFoodBank()};top.append(info,fav);
- const macros=document.createElement('div');macros.className='food-macros';[['kcal',f.kcal+''],['Prot.',f.p+' g'],['Carb.',f.c+' g'],['Gord.',f.f+' g']].forEach(([l,v])=>{const el=document.createElement('span');el.innerHTML=`${l}<b>${v}</b>`;macros.append(el)});
- const bottom=document.createElement('div');bottom.className='food-card-bottom';const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent='Porção em gramas';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='2000';grams.step='1';grams.value='100';wrap.append(lab,grams);const add=document.createElement('button');add.type='button';add.className='smallbtn';add.textContent='Adicionar';add.onclick=()=>{const g=Number(grams.value);if(!Number.isFinite(g)||g<=0||g>2000){msg('Informe uma porção entre 1 e 2.000 g.');return}const kcal=Math.round(f.kcal*g/100);goPanel('meals');addFoodRow({food_name:f.name,quantity_g:g,calories_kcal:kcal,protein_g:+(f.p*g/100).toFixed(2),carbs_g:+(f.c*g/100).toFixed(2),fat_g:+(f.f*g/100).toFixed(2)});msg(`${f.name} adicionado à refeição. Revise a porção e salve.`);window.scrollTo({top:0,behavior:'smooth'})};bottom.append(wrap,add);card.append(top,macros,bottom);target.append(card)});
+function macroText(value,unit='g'){return value===null||value===undefined?'ND':`${Number(value).toFixed(1)} ${unit}`}
+function buildFoodCard(f,favs){
+ const card=document.createElement('article');card.className='food-card';
+ const top=document.createElement('div');top.className='itemhead';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=f.name;const meta=document.createElement('div');meta.className='food-meta';meta.textContent=`${f.category} · por 100 g · ${f.source||TACO_SOURCE}`;info.append(title,meta);
+ const fav=document.createElement('button');fav.className='food-fav';fav.type='button';fav.textContent=favs.includes(f.id)?'★':'☆';fav.title='Favoritar';fav.onclick=async()=>{const next=getFoodFavorites();let r;if(next.includes(f.id)){r=await sb.from('user_food_favorites').delete().eq('user_id',currentUser.id).eq('food_key',f.id);if(!r.error)foodFavoritesCache=next.filter(x=>x!==f.id)}else{r=await sb.from('user_food_favorites').insert({user_id:currentUser.id,food_key:f.id});if(!r.error)foodFavoritesCache=[...next,f.id]}if(r?.error){msg('Não foi possível atualizar favorito: '+r.error.message);return}renderFoodBank()};top.append(info,fav);
+ const macros=document.createElement('div');macros.className='food-macros';[['kcal',macroText(f.kcal,'kcal')],['Prot.',macroText(f.p)],['Carb.',macroText(f.c)],['Gord.',macroText(f.f)]].forEach(([l,v])=>{const el=document.createElement('span');el.textContent=l;const b=document.createElement('b');b.textContent=v;el.append(b);macros.append(el)});
+ const bottom=document.createElement('div');bottom.className='food-card-bottom';const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent='Porção em gramas';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='2000';grams.step='1';grams.value='100';wrap.append(lab,grams);const add=document.createElement('button');add.type='button';add.className='smallbtn';add.textContent='Adicionar';add.disabled=f.kcal===null;add.title=f.kcal===null?'A TACO não informa energia para este alimento':'Adicionar à refeição';add.onclick=()=>{const g=Number(grams.value);if(!Number.isFinite(g)||g<=0||g>2000){msg('Informe uma porção entre 1 e 2.000 g.');return}const scaled=v=>v===null?null:+(v*g/100).toFixed(2);goPanel('meals');addFoodRow({food_name:f.name,quantity_g:g,calories_kcal:scaled(f.kcal),protein_g:scaled(f.p),carbs_g:scaled(f.c),fat_g:scaled(f.f)});msg(`${f.name} adicionado. Revise a porção e salve a refeição.`);window.scrollTo({top:0,behavior:'smooth'})};bottom.append(wrap,add);card.append(top,macros,bottom);return card;
 }
-async function saveCustomFood(){const name=$('#customFoodName').value.trim(),kcal=Number($('#customFoodKcal').value),p=Number($('#customFoodProtein').value||0),c=Number($('#customFoodCarbs').value||0),f=Number($('#customFoodFat').value||0);if(!name||$('#customFoodKcal').value===''||![kcal,p,c,f].every(Number.isFinite)||kcal<0||kcal>1000||[p,c,f].some(x=>x<0||x>100)){msg('Preencha nome e valores nutricionais válidos por 100 g.');return}const r=await sb.from('user_foods').insert({user_id:currentUser.id,name,category:$('#customFoodCategory').value,kcal,protein_g:p,carbs_g:c,fat_g:f}).select().single();if(r.error){msg('Erro ao salvar alimento no Supabase: '+r.error.message);return}customFoodsCache.unshift({id:'custom-'+r.data.id,name,category:r.data.category,kcal,p,c,f});['customFoodName','customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat'].forEach(id=>$('#'+id).value='');renderFoodBank();msg('Alimento salvo na sua conta e sincronizado.');}
+async function renderFoodBank(){
+ const target=$('#foodBankResults');if(!target)return;
+ const token=++tacoRenderToken;
+ try{
+ if(!tacoIndex.length)await loadTacoIndex();
+ const q=($('#foodSearch').value||'').trim().toLocaleLowerCase('pt-BR'),cat=$('#foodCategory').value,favs=getFoodFavorites(),onlyFav=$('#showFoodFavorites').checked;
+ const filtered=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||f.category===cat)&&(!onlyFav||favs.includes(f.id)));
+ const start=(tacoPage-1)*TACO_PAGE_SIZE, page=filtered.slice(start,start+TACO_PAGE_SIZE);
+ $('#foodResultCount').textContent=`${filtered.length} alimento(s) · exibindo ${Math.min(start+page.length,filtered.length)} de ${filtered.length}`;target.replaceChildren();
+ if(!page.length){const empty=document.createElement('div');empty.className='food-empty';empty.textContent='Nenhum alimento encontrado. Tente outro termo ou cadastre um alimento personalizado.';target.append(empty);return}
+ const loading=document.createElement('div');loading.className='food-empty';loading.textContent='Consultando os valores nutricionais da TACO…';target.append(loading);
+ const resolved=[];
+ for(let i=0;i<page.length;i+=6){const chunk=page.slice(i,i+6);const result=await Promise.all(chunk.map(async f=>{if(f.id.startsWith('custom-'))return f;try{return await getTacoDetails(f)}catch{return {...f,kcal:null,p:null,c:null,f:null,source:TACO_SOURCE+' · dados não carregados'}}}));resolved.push(...result);if(token!==tacoRenderToken)return;target.replaceChildren(...resolved.map(f=>buildFoodCard(f,favs)));}
+ if(token!==tacoRenderToken)return;
+ const foot=document.createElement('div');foot.className='food-empty';foot.textContent='Fonte: TACO 4ª edição (NEPA/UNICAMP). Valores por 100 g de parte comestível. “ND” significa nutriente não disponível na fonte; não é zero.';target.append(foot);
+ if(start+page.length<filtered.length){const more=document.createElement('button');more.type='button';more.className='secondary';more.textContent='Carregar mais alimentos';more.onclick=()=>{tacoPage++;renderFoodBank()};target.append(more)}
+ }catch(e){if(token===tacoRenderToken){target.replaceChildren();const err=document.createElement('div');err.className='food-empty';err.textContent='Erro ao carregar o catálogo: '+e.message;target.append(err)}}
+}
+async function saveCustomFood(){const name=$('#customFoodName').value.trim(),kcal=Number($('#customFoodKcal').value),p=Number($('#customFoodProtein').value||0),c=Number($('#customFoodCarbs').value||0),f=Number($('#customFoodFat').value||0);if(!name||$('#customFoodKcal').value===''||![kcal,p,c,f].every(Number.isFinite)||kcal<0||kcal>1000||[p,c,f].some(x=>x<0||x>100)){msg('Preencha nome e valores nutricionais válidos por 100 g.');return}const r=await sb.from('user_foods').insert({user_id:currentUser.id,name,category:$('#customFoodCategory').value,kcal,protein_g:p,carbs_g:c,fat_g:f}).select().single();if(r.error){msg('Erro ao salvar alimento no Supabase: '+r.error.message);return}customFoodsCache.unshift({id:'custom-'+r.data.id,name,category:r.data.category,kcal,p,c,f,source:'Cadastro pessoal'});['customFoodName','customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat'].forEach(id=>$('#'+id).value='');renderFoodBank();msg('Alimento salvo na sua conta e sincronizado.');}
 
 function msg(t){$('#status').textContent=t}
 function showApp(on){$('#auth').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on)}
@@ -283,7 +296,7 @@ function goPanel(name){
  document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
  $('#panel-'+name).classList.remove('hidden');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
- if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries(); if(name==='foodbank')renderFoodBank();
+ if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries(); if(name==='foodbank'){tacoPage=1;renderFoodBank();}
 }
 window.goPanel=goPanel;
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goPanel(b.dataset.panel)));
@@ -503,7 +516,7 @@ $('#foodPhoto').addEventListener('change',()=>{
  $('#photoStatus').textContent='Foto selecionada. A análise por IA ainda não está ativada; a imagem permanece apenas nesta prévia do navegador.';
 });
 $('#saveProfile').onclick=()=>saveProfile().catch(e=>msg('Falha ao salvar perfil: '+e.message));
-$('#foodSearch').addEventListener('input',renderFoodBank);$('#foodCategory').addEventListener('change',renderFoodBank);$('#showFoodFavorites').addEventListener('change',renderFoodBank);$('#saveCustomFood').onclick=()=>saveCustomFood().catch(e=>msg('Falha ao salvar alimento: '+e.message));
+$('#foodSearch').addEventListener('input',()=>{tacoPage=1;renderFoodBank()});$('#foodCategory').addEventListener('change',()=>{tacoPage=1;renderFoodBank()});$('#showFoodFavorites').addEventListener('change',()=>{tacoPage=1;renderFoodBank()});$('#saveCustomFood').onclick=()=>saveCustomFood().catch(e=>msg('Falha ao salvar alimento: '+e.message));
 $('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
 
 $('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));

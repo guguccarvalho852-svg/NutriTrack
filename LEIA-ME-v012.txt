@@ -1,0 +1,31 @@
+NUTRITRACK v0.12 — CATÁLOGO TACO COM 597 ALIMENTOS
+
+O QUE MUDOU
+- O catálogo passa a consultar os 597 alimentos indexados da Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/UNICAMP.
+- A pesquisa e os filtros abrangem o catálogo completo; os resultados são exibidos em páginas de 24 para não sobrecarregar o navegador.
+- Os detalhes nutricionais são consultados na fonte por alimento e mantidos em cache durante a sessão.
+- Exibe energia, proteínas, carboidratos e lipídeos por 100 g.
+- Mantém favoritos e alimentos personalizados no Supabase.
+- Permite adicionar porções ao formulário de refeições, levando os nutrientes calculados para a gravação já existente.
+- Nutrientes ausentes na fonte aparecem como ND (não disponível), nunca são convertidos silenciosamente em zero.
+
+FONTE E LIMITAÇÕES
+- Fonte primária declarada pela API: Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/UNICAMP.
+- API estática de distribuição dos dados: https://brolesi.github.io/taco/
+- Documentação e dicionário: https://github.com/brolesi/taco
+- Os valores são por 100 g de parte comestível e variam conforme preparo, variedade e amostra.
+- A própria TACO não possui todos os nutrientes medidos para todos os alimentos. Quando a fonte não informa um valor, o NutriTrack mostra ND.
+- Não é correto prometer 100% de exatidão para todo alimento, marca ou preparação. Para alimentos embalados, use o rótulo do produto; para preparações caseiras, a receita e o modo de preparo alteram os valores.
+- O catálogo público depende de conexão com a internet. Se a fonte externa estiver temporariamente indisponível, o restante do NutriTrack continua funcionando; o catálogo informa que não conseguiu carregar.
+
+INSTALAÇÃO
+1. Extraia o ZIP.
+2. No GitHub, substitua index.html e sw.js pelos arquivos deste pacote.
+3. Mantenha o config.js atual, manifest.webmanifest e a pasta supabase atual.
+4. Não execute SQL: esta versão não altera o esquema do Supabase.
+5. Faça commit das alterações.
+6. Abra seu site com ?v=012 no final do endereço e pressione Ctrl+Shift+R.
+
+IMPORTANTE
+- Não substitua config.js: preserve a URL e a chave publicável que já funcionam.
+- Não apague tabelas nem registros do Supabase.
