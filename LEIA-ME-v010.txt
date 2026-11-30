@@ -1,0 +1,26 @@
+NutriTrack v0.10 — Perfil, gráficos e relatórios
+
+NOVIDADES
+- Nova tela Meu perfil: nome de exibição, e-mail da conta, data de criação, foco de uso do app e prato favorito opcional.
+- Perfil salvo por usuário no Supabase, com políticas RLS para que cada conta veja e edite somente o próprio perfil.
+- Gráfico semanal no painel principal e na área de relatórios.
+- Tabela semanal com refeições, registros de bebidas, volume e calorias informadas nos registros.
+- Melhorias de apresentação para tabelas, gráficos e perfil, mantendo o visual verde-menta, azul e branco e a navegação adaptável.
+
+INSTALAÇÃO
+1. Faça backup dos arquivos atuais do repositório.
+2. Extraia este ZIP.
+3. No GitHub, abra a raiz do repositório (onde já está o index.html).
+4. Substitua index.html e sw.js na raiz.
+5. Preserve o config.js atual, pois contém a configuração pública do seu Supabase.
+6. Envie também a pasta supabase ou apenas o novo arquivo supabase/schema_v010.sql, sem apagar os SQL anteriores.
+7. No Supabase, abra SQL Editor, crie uma nova consulta, cole todo o conteúdo de supabase/schema_v010.sql e execute uma vez. Esse SQL cria somente a tabela user_profiles e suas políticas; não apaga nem altera refeições, bebidas ou preferências existentes.
+8. Faça Commit changes no GitHub e aguarde a publicação do GitHub Pages.
+9. Abra o site acrescentando ?v=010 ao endereço e pressione Ctrl+Shift+R. Exemplo: https://SEU-USUARIO.github.io/SEU-REPOSITORIO/?v=010
+
+IMPORTANTE
+- Não substitua seu config.js.
+- Não execute novamente os SQL v0.7 ou v0.8; execute somente schema_v010.sql nesta atualização.
+- Os gráficos usam os registros já salvos e mostram contagens/volumes, não metas de saúde.
+- Calorias só aparecem quando foram informadas nos registros; não são inventadas pelo aplicativo.
+- Nenhum dado existente é apagado.
