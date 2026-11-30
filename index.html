@@ -18,12 +18,14 @@ body>header{display:none}main{max-width:1500px;margin:0 auto;padding:28px 34px 5
 #panel-dashboard> .card:first-child{background:linear-gradient(115deg,#e8f8f2 0%,#edf7ff 100%);border-color:#dcefe9;padding:28px}#panel-dashboard> .card:first-child h2{font-size:23px}#panel-dashboard> .card:first-child .muted{margin-top:16px}.panel .card>p:first-of-type{color:var(--muted)}
 input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;border-radius:12px;background:#fbfdfd;color:var(--ink);outline:none;transition:border .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{border-color:#6ccbb0;box-shadow:0 0 0 4px #38b99a1a;background:#fff}label{display:block;margin:13px 0 6px;font-size:12px;font-weight:750;color:#587083}textarea{resize:vertical;min-height:86px}button{border:0;border-radius:12px;padding:12px 17px;background:linear-gradient(120deg,#35b894,#329fc7);color:#fff;font-weight:750;box-shadow:0 7px 16px #35b89424}button.secondary,.nav button{box-shadow:none}button.secondary{background:#edf5f8;color:#476174;border:1px solid #e0ebef}button.danger{background:#fff0ef;color:#b94b48;border:1px solid #f7d8d5}button.smallbtn{width:auto;padding:7px 11px;margin:3px;font-size:12px;border-radius:9px}.nav button{background:transparent}.actions{display:flex;gap:5px;flex-wrap:wrap}.foodrow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;align-items:end;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:15px;background:#fbfdfd}.foodrow label{font-size:11px}.foodrow button{margin:0;padding:10px 13px}.item{padding:16px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.itemhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item strong{color:var(--navy)}.pill{display:inline-block;background:var(--mint2);color:#197c65;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:750}hr{border:0;border-top:1px solid var(--line);margin:20px 0}.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.feature-card{padding:19px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#fff,#f6fbfa)}.feature-card:nth-child(2n){background:linear-gradient(145deg,#fff,#f4f8ff)}.feature-icon{font-size:27px;margin-bottom:10px}.notice{background:#eef8ff;border:1px solid #dceeff;color:#315d7b;border-radius:14px;padding:14px;font-size:13px}.photo-preview{display:block;max-width:100%;max-height:340px;object-fit:contain;border-radius:17px;margin-top:14px;border:1px solid var(--line)}
 #panel-meals .card:first-child,#panel-drinks .card:first-child{border-top:4px solid var(--mint)}#panel-history .card:first-child{border-top:4px solid var(--blue)}#panel-preferences .card:first-child{max-width:900px}
-
-.chart-wrap{width:100%;min-height:205px;overflow-x:auto;padding:8px 0}.chart-wrap svg{display:block;width:100%;min-width:320px;height:auto;max-height:270px}.chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 0}.legend-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.table-wrap{width:100%;overflow-x:auto}.data-table{width:100%;border-collapse:collapse;font-size:13px;min-width:590px}.data-table th,.data-table td{text-align:left;padding:12px 13px;border-bottom:1px solid var(--line);white-space:nowrap}.data-table th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#72899a;background:#f7fbfa}.data-table tbody tr:hover{background:#f7fbfa}.profile-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(115deg,#e8f8f2,#edf7ff);border-color:#dcefe9}.profile-hero h2{font-size:24px;margin:8px 0 2px}.avatar{width:72px;height:72px;flex:0 0 72px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(135deg,var(--mint),var(--blue));color:white;font-size:25px;font-weight:850;box-shadow:0 10px 22px #38b99a30}.profile-readonly{padding:12px 14px;border-radius:12px;background:#f4f8fa;border:1px solid var(--line);font-weight:650;color:var(--navy);overflow-wrap:anywhere}.profile-grid{align-items:stretch}.profile-grid>.card{margin:0}.profile-grid label{margin-top:15px}
-
 @media(max-width:900px){main{padding:18px 20px 40px}#app{grid-template-columns:205px minmax(0,1fr);gap:0 18px}.nav{padding:16px 10px}.nav button{font-size:12px;padding:11px 10px}.card{padding:19px}}
 @media(max-width:680px){main{padding:12px 12px 100px}#app{display:flex;flex-direction:column;gap:0}#app>.card:first-child{order:0;width:100%;margin:0 0 13px;padding:12px 14px}.nav{order:2;position:fixed;z-index:40;left:10px;right:10px;bottom:10px;top:auto;min-height:0;height:70px;padding:7px 6px;border-radius:20px;display:flex;flex-direction:row;gap:3px;overflow-x:auto;box-shadow:0 12px 36px #244c6030;backdrop-filter:blur(16px)}.nav:before,.nav:after{display:none}.nav button{flex:1 0 66px;width:auto;min-width:64px;padding:8px 4px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:center;font-size:10px;white-space:nowrap}.nav button:before{width:7px;height:7px}.nav button.active{box-shadow:inset 0 3px var(--mint)}.panel{order:1;width:100%}.card{padding:17px;border-radius:18px;margin-bottom:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric-card{padding:13px;min-height:102px}.metric{font-size:24px}.metric-card .small{font-size:11px}.foodrow{grid-template-columns:1fr 1fr;gap:8px;padding:11px}.foodrow .foodname{grid-column:1/-1}.foodrow button{grid-column:2}.itemhead{display:flex;flex-direction:column}.actions{width:100%}.actions button{flex:1}.status{left:12px;right:12px;bottom:88px;max-width:none}#auth{margin:5vh 0;padding:25px 21px;width:100%}#panel-dashboard> .card:first-child{padding:21px}}
 @media(max-width:390px){.nav button{flex-basis:58px;min-width:58px;font-size:9px}.grid{grid-template-columns:1fr 1fr}.metric{font-size:22px}}
+
+/* v0.10 — perfil, gráficos e tabelas */
+.profile-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(115deg,#e7f8f2,#edf6ff);border-color:#dcefe9}.profile-hero h2{margin:0 0 4px;font-size:24px}.profile-avatar{width:68px;height:68px;flex:0 0 68px;border-radius:22px;background:linear-gradient(135deg,var(--mint),var(--blue));display:grid;place-items:center;color:#fff;font-weight:850;font-size:24px;box-shadow:0 9px 22px #38b99a35}.eyebrow{font-size:10px;letter-spacing:1.5px;font-weight:850;color:#278c76;margin:0 0 4px}.chart-wrap{width:100%;min-height:220px;overflow:hidden}.chart-wrap svg{width:100%;height:auto;display:block;min-width:300px}.chart-key{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);white-space:nowrap}.chart-key i,.chart-key b{display:inline-block;width:9px;height:9px;border-radius:3px;background:#38b99a}.chart-key b{background:#4d9de8}.table-scroll{overflow-x:auto}.data-table{width:100%;border-collapse:collapse;min-width:390px;font-size:13px}.data-table th,.data-table td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}.data-table th{color:#6d8290;font-size:11px;text-transform:uppercase;letter-spacing:.5px;background:#f7fbfa}.data-table tbody tr:hover{background:#f7fbfa}.data-table td:not(:first-child),.data-table th:not(:first-child){text-align:right}
+@media(max-width:700px){.profile-hero{align-items:flex-start}.profile-avatar{width:54px;height:54px;flex-basis:54px;border-radius:18px}.chart-wrap{overflow-x:auto}.chart-wrap svg{min-width:540px}.chart-key{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -47,8 +49,8 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <button data-panel="reports">Relatórios</button>
 <button data-panel="assistant">NutriTrack IA</button>
 <button data-panel="recipes">Receitas</button>
-<button data-panel="preferences">Preferências</button>
 <button data-panel="profile">Meu perfil</button>
+<button data-panel="preferences">Preferências</button>
 </nav>
 
 <section id="panel-dashboard" class="panel">
@@ -58,7 +60,6 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <div class="metric-card"><div class="small">Volume de bebidas</div><div class="metric" id="todayDrinkMl">0 ml</div></div>
 <div class="metric-card"><div class="small">Calorias informadas/estimadas</div><div class="metric" id="todayKcal">— kcal</div></div>
 </div><p class="muted">Os valores nutricionais são informativos e podem ser estimativas. Não representam metas obrigatórias.</p></div>
-<div class="card"><div class="itemhead"><div><h2>Seu ritmo na semana</h2><p class="muted">Visualize seus registros recentes, sem metas obrigatórias.</p></div><span class="pill">Últimos 7 dias</span></div><div id="dashboardChart" class="chart-wrap" aria-label="Gráfico dos registros dos últimos sete dias"></div></div>
 <div class="grid">
 <div class="card"><h2>Adicionar refeição</h2><p class="small">Registre alimentos, porções e horário.</p><button onclick="goPanel('meals')">Registrar refeição</button></div>
 <div class="card"><h2>Adicionar bebida</h2><p class="small">Água e outras bebidas em mililitros.</p><button onclick="goPanel('drinks')">Registrar bebida</button></div>
@@ -110,9 +111,8 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <div class="metric-card"><div class="small">Volume total de bebidas</div><div class="metric" id="weekMl">0 ml</div></div>
 <div class="metric-card"><div class="small">Calorias informadas/estimadas</div><div class="metric" id="weekKcal">— kcal</div></div>
 </div><p class="muted">Relatório descritivo dos registros, sem metas de consumo ou avaliação da alimentação.</p></div>
-<div class="card"><h2>Atividade por dia</h2><p class="muted">Comparação de refeições e volume de bebidas nos últimos sete dias.</p><div id="reportsChart" class="chart-wrap"></div></div>
-<div class="card"><h2>Volume de bebidas por dia</h2><p class="muted">Volume total registrado em cada dia (ml).</p><div id="volumeChart" class="chart-wrap"></div></div>
-<div class="card"><h2>Tabela semanal</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>Dia</th><th>Refeições</th><th>Bebidas</th><th>Volume</th><th>Calorias registradas</th></tr></thead><tbody id="weeklyTable"></tbody></table></div></div>
+ <div class="card"><div class="itemhead"><div><h2>Atividade nos últimos 7 dias</h2><p class="muted">Compare seus registros de refeições e bebidas por dia.</p></div><span class="chart-key"><i></i> Refeições <b></b> Bebidas</span></div><div id="weeklyChart" class="chart-wrap" role="img" aria-label="Gráfico dos registros dos últimos sete dias"></div></div>
+ <div class="card"><h2>Resumo diário</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Dia</th><th>Refeições</th><th>Bebidas</th><th>Volume</th></tr></thead><tbody id="weeklyTable"><tr><td colspan="4">Carregando registros...</td></tr></tbody></table></div></div>
 </section>
 
 <section id="panel-assistant" class="panel hidden">
@@ -148,6 +148,15 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
  </div>
 </section>
 
+<section id="panel-profile" class="panel hidden">
+ <div class="card profile-hero"><div class="profile-avatar" id="profileAvatar">NT</div><div><p class="eyebrow">MINHA CONTA</p><h2 id="profileHeading">Meu perfil</h2><p class="muted" id="profileEmail">Informações da sua conta NutriTrack</p></div></div>
+ <div class="card"><h2>Informações pessoais</h2><p class="muted">Personalize sua conta. Esses dados ficam vinculados ao seu usuário no Supabase.</p>
+  <div class="grid"><div><label for="profileName">Como gostaria de ser chamado?</label><input id="profileName" maxlength="60" placeholder="Seu nome"></div><div><label for="profileBirth">Data de nascimento (opcional)</label><input id="profileBirth" type="date"></div><div><label for="profileActivity">Rotina de atividade</label><select id="profileActivity"><option value="">Não informar</option><option>Mais sentado(a)</option><option>Leve</option><option>Moderada</option><option>Intensa</option></select></div><div><label for="profileFocus">O que deseja acompanhar?</label><select id="profileFocus"><option value="Organizar alimentação">Organizar alimentação</option><option value="Variedade alimentar">Variedade alimentar</option><option value="Hidratação">Hidratação</option><option value="Rotina e consistência">Rotina e consistência</option><option value="Conhecer meus hábitos">Conhecer meus hábitos</option></select></div></div>
+  <button id="saveProfile">Salvar perfil</button><p class="small">Preencher é opcional. O perfil serve para organizar sua experiência, não para definir metas de peso ou dietas.</p>
+ </div>
+ <div class="card"><h2>Visão rápida da sua atividade</h2><div class="grid"><div class="metric-card"><div class="small">Refeições registradas</div><div class="metric" id="profileMeals">0</div></div><div class="metric-card"><div class="small">Bebidas registradas</div><div class="metric" id="profileDrinks">0</div></div><div class="metric-card"><div class="small">Dias com registros</div><div class="metric" id="profileDays">0</div></div></div></div>
+</section>
+
 <section id="panel-preferences" class="panel hidden">
  <div class="card">
   <h2>Minhas preferências alimentares</h2>
@@ -161,15 +170,6 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
   <button id="savePreferences">Salvar preferências</button>
   <p class="small">Você poderá alterar essas informações quando quiser. Não inclua dados pessoais desnecessários.</p>
  </div>
-</section>
-
-<section id="panel-profile" class="panel hidden">
- <div class="card profile-hero"><div class="avatar" id="profileAvatar">NT</div><div><span class="pill">Perfil pessoal</span><h2 id="profileHeading">Meu perfil</h2><p class="muted">Gerencie as informações básicas da sua conta NutriTrack.</p></div></div>
- <div class="grid profile-grid">
-  <div class="card"><h2>Informações da conta</h2><label>E-mail da conta</label><div class="profile-readonly" id="profileEmail">—</div><label>Conta criada em</label><div class="profile-readonly" id="profileCreated">—</div><p class="small">O e-mail é obtido da sua autenticação e não é alterado por esta tela.</p></div>
-  <div class="card"><h2>Meu perfil</h2><label for="profileName">Como gostaria de ser chamado?</label><input id="profileName" maxlength="60" placeholder="Seu nome ou apelido"><label for="profileFocus">O que deseja organizar no aplicativo?</label><select id="profileFocus"><option value="Organizar refeições">Organizar refeições</option><option value="Acompanhar hidratação">Acompanhar hidratação</option><option value="Conhecer meus hábitos">Conhecer meus hábitos</option><option value="Um pouco de tudo">Um pouco de tudo</option></select><label for="profileFavorite">Comida ou prato favorito (opcional)</label><input id="profileFavorite" maxlength="100" placeholder="Ex.: lasanha, arroz e feijão..."><button id="saveProfile">Salvar perfil</button></div>
- </div>
- <div class="card"><h2>Privacidade e controle</h2><p class="muted">As informações do perfil ficam vinculadas à sua conta. Preencha apenas o que quiser; não é necessário informar peso, altura ou outros dados pessoais para usar o NutriTrack.</p></div>
 </section>
 
 </section>
@@ -197,10 +197,34 @@ function goPanel(name){
  document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
  $('#panel-'+name).classList.remove('hidden');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
- if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries(); if(name==='profile')loadProfile();
+ if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries();
 }
 window.goPanel=goPanel;
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goPanel(b.dataset.panel)));
+
+function loadProfileFields(){
+ const meta=currentUser?.user_metadata||{};const name=meta.profile_name||'';
+ $('#profileName').value=name;$('#profileBirth').value=meta.profile_birth||'';$('#profileActivity').value=meta.profile_activity||'';$('#profileFocus').value=meta.profile_focus||'Organizar alimentação';
+ safeText($('#profileHeading'),name||'Meu perfil');safeText($('#profileEmail'),currentUser?.email||'Informações da sua conta NutriTrack');safeText($('#profileAvatar'),name.trim()?name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():'NT');
+}
+async function saveProfile(){
+ if(!currentUser){msg('Entre na sua conta para salvar o perfil.');return}
+ const profile_name=$('#profileName').value.trim(),profile_birth=$('#profileBirth').value,profile_activity=$('#profileActivity').value,profile_focus=$('#profileFocus').value;
+ const {data,error}=await sb.auth.updateUser({data:{...currentUser.user_metadata,profile_name,profile_birth,profile_activity,profile_focus}});
+ if(error){msg('Não foi possível salvar o perfil: '+error.message);return}
+ currentUser=data.user||currentUser;loadProfileFields();msg('Perfil atualizado com sucesso.');
+}
+function renderWeeklyReport(){
+ const days=[];const base=new Date();base.setHours(12,0,0,0);base.setDate(base.getDate()-6);
+ for(let i=0;i<7;i++){const d=new Date(base);d.setDate(base.getDate()+i);const key=d.toLocaleDateString('en-CA');const meals=mealsCache.filter(x=>x.meal_date===key).length;const drinks=drinksCache.filter(x=>x.log_date===key);days.push({key,label:d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''),meals,drinks:drinks.length,ml:drinks.reduce((a,x)=>a+Number(x.volume_ml||0),0)})}
+ const max=Math.max(1,...days.map(x=>Math.max(x.meals,x.drinks)));const w=700,h=220,baseY=170,chart=[];
+ chart.push(`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Barras de refeições e bebidas nos últimos sete dias">`);
+ [0,1,2,3].forEach(i=>{const y=baseY-i*45;chart.push(`<line x1="38" y1="${y}" x2="680" y2="${y}" stroke="#e8eff1"/><text x="27" y="${y+4}" text-anchor="end" fill="#8294a0" font-size="10">${Math.round(max*i/3)}</text>`)});
+ days.forEach((d,i)=>{const x=62+i*91,bh=d.meals/max*130,dh=d.drinks/max*130;chart.push(`<rect x="${x}" y="${baseY-bh}" width="22" height="${bh}" rx="6" fill="#38b99a"><title>${d.meals} refeições</title></rect><rect x="${x+26}" y="${baseY-dh}" width="22" height="${dh}" rx="6" fill="#4d9de8"><title>${d.drinks} registros de bebida</title></rect><text x="${x+24}" y="197" text-anchor="middle" fill="#718596" font-size="11">${d.label}</text>`)});
+ chart.push('</svg>');$('#weeklyChart').innerHTML=chart.join('');
+ $('#weeklyTable').innerHTML=days.map(d=>`<tr><td>${d.key.split('-').reverse().join('/')}</td><td>${d.meals}</td><td>${d.drinks}</td><td>${d.ml.toLocaleString('pt-BR')} ml</td></tr>`).join('');
+ const active=new Set([...mealsCache.map(x=>x.meal_date),...drinksCache.map(x=>x.log_date)]);safeText($('#profileMeals'),mealsCache.length);safeText($('#profileDrinks'),drinksCache.length);safeText($('#profileDays'),active.size);
+}
 
 async function loadPreferences(){
  if(!currentUser)return;
@@ -224,39 +248,6 @@ async function savePreferences(){
  if(r.error){msg('Erro ao salvar preferências: '+r.error.message);return}
  msg('Preferências salvas com sucesso.');
 }
-
-async function loadProfile(){
- if(!currentUser)return;
- $('#profileEmail').textContent=currentUser.email||'—';
- $('#profileCreated').textContent=currentUser.created_at?new Date(currentUser.created_at).toLocaleDateString('pt-BR'):'—';
- const r=await sb.from('user_profiles').select('*').eq('user_id',currentUser.id).maybeSingle();
- if(r.error){msg('Perfil: aplique o SQL v0.10 para ativar esta área.');return}
- const d=r.data||{};$('#profileName').value=d.display_name||'';$('#profileFocus').value=d.app_focus||'Um pouco de tudo';$('#profileFavorite').value=d.favorite_food||'';
- const name=d.display_name||'Meu perfil';$('#profileHeading').textContent=name;$('#profileAvatar').textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'NT';
-}
-async function saveProfile(){
- if(!currentUser)return;
- const name=$('#profileName').value.trim();
- const payload={user_id:currentUser.id,display_name:name||null,app_focus:$('#profileFocus').value,favorite_food:$('#profileFavorite').value.trim()||null,updated_at:new Date().toISOString()};
- const r=await sb.from('user_profiles').upsert(payload,{onConflict:'user_id'});
- if(r.error){msg('Erro ao salvar perfil: '+r.error.message);return}
- const heading=name||'Meu perfil';$('#profileHeading').textContent=heading;$('#profileAvatar').textContent=heading.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'NT';msg('Perfil atualizado.');
-}
-function weekData(){
- const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toLocaleDateString('en-CA');const label=d.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');const ms=mealsCache.filter(m=>m.meal_date===key);const ds=drinksCache.filter(x=>x.log_date===key);const kcal=ms.reduce((sum,m)=>sum+(itemsCache[m.id]||[]).reduce((a,it)=>a+Number(it.calories_kcal||0),0),0);days.push({key,label,meals:ms.length,drinks:ds.length,ml:ds.reduce((a,x)=>a+Number(x.volume_ml||0),0),kcal})}return days;
-}
-function drawWeeklyChart(targetId){
- const target=$('#'+targetId);if(!target)return;const data=weekData(),w=680,h=220,left=38,right=12,top=18,bottom=38,plotH=145,plotW=w-left-right;const max=Math.max(1,...data.map(d=>d.meals),...data.map(d=>d.drinks));const barW=18,gap=plotW/7;let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Quantidade de refeições e bebidas por dia">`;
- for(let i=0;i<4;i++){const y=top+i*plotH/3;svg+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#e8eff2" stroke-width="1"/>`}
- data.forEach((d,i)=>{const cx=left+gap*i+gap/2;const mh=d.meals/max*plotH,dh=d.drinks/max*plotH;svg+=`<rect x="${cx-barW-2}" y="${top+plotH-mh}" width="${barW}" height="${Math.max(0,mh)}" rx="5" fill="#38b99a"/><rect x="${cx+2}" y="${top+plotH-dh}" width="${barW}" height="${Math.max(0,dh)}" rx="5" fill="#4d9de8"/><text x="${cx}" y="${h-12}" text-anchor="middle" font-size="11" fill="#718596">${d.label}</text>`});
- svg+='</svg><div class="chart-legend"><span><i class="legend-dot" style="background:#38b99a"></i>Refeições</span><span><i class="legend-dot" style="background:#4d9de8"></i>Registros de bebidas</span></div>';target.innerHTML=svg;
-}
-function drawVolumeChart(){
- const target=$('#volumeChart');if(!target)return;const data=weekData(),w=680,h=220,left=42,right=12,top=18,plotH=145,plotW=w-left-right,max=Math.max(1,...data.map(d=>d.ml)),barW=42,gap=plotW/7;let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Volume de bebidas registrado por dia em mililitros">`;
- for(let i=0;i<4;i++){const y=top+i*plotH/3;svg+=`<line x1="${left}" y1="${y}" x2="${w-right}" y2="${y}" stroke="#e8eff2"/><text x="${left-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#8a9ba7">${Math.round(max*(1-i/3))}</text>`}
- data.forEach((d,i)=>{const cx=left+gap*i+gap/2,bh=d.ml/max*plotH;svg+=`<rect x="${cx-barW/2}" y="${top+plotH-bh}" width="${barW}" height="${Math.max(0,bh)}" rx="6" fill="#4d9de8"/><text x="${cx}" y="${h-12}" text-anchor="middle" font-size="11" fill="#718596">${d.label}</text>`});svg+='</svg>';target.innerHTML=svg;
-}
-function renderWeeklyTable(){const body=$('#weeklyTable');if(!body)return;body.replaceChildren();weekData().forEach(d=>{const tr=document.createElement('tr');[new Date(d.key+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}),d.meals,d.drinks,d.ml.toLocaleString('pt-BR')+' ml',d.kcal?d.kcal.toLocaleString('pt-BR')+' kcal':'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});body.append(tr)})}
 
 function addFoodRow(food={}) {
  const node=$('#foodRowTemplate').content.firstElementChild.cloneNode(true);
@@ -282,7 +273,7 @@ function makeAction(label,cls,fn){const b=document.createElement('button');b.tex
 async function loadAll(){
  const {data:{user},error:authErr}=await sb.auth.getUser();if(authErr)throw authErr;
  currentUser=user;if(!user){showApp(false);return}
- showApp(true);safeText($('#welcome'),user.email);await loadPreferences();
+ showApp(true);safeText($('#welcome'),user.email);loadProfileFields();await loadPreferences();
  const [mr,dr]=await Promise.all([
   sb.from('meals').select('*').order('meal_date',{ascending:false}).order('meal_time',{ascending:false}),
   sb.from('beverage_logs').select('*').order('log_date',{ascending:false}).order('logged_at',{ascending:false})
@@ -409,7 +400,7 @@ async function updateSummaries(){
  const tk=sumKcal(todayMeals);set('todayKcal',tk?tk+' kcal':'— kcal');
  set('weekMeals',weekMeals.length);set('weekDrinks',weekDrinks.length);set('weekMl',sumMl(weekDrinks)+' ml');
  const wk=sumKcal(weekMeals);set('weekKcal',wk?wk+' kcal':'— kcal');
- drawWeeklyChart('dashboardChart');drawWeeklyChart('reportsChart');drawVolumeChart();renderWeeklyTable();
+ renderWeeklyReport();
 }
 
 $('#foodPhoto').addEventListener('change',()=>{
@@ -419,8 +410,8 @@ $('#foodPhoto').addEventListener('change',()=>{
  preview.src=URL.createObjectURL(file);preview.classList.remove('hidden');
  $('#photoStatus').textContent='Foto selecionada. A análise por IA ainda não está ativada; a imagem permanece apenas nesta prévia do navegador.';
 });
-$('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
 $('#saveProfile').onclick=()=>saveProfile().catch(e=>msg('Falha ao salvar perfil: '+e.message));
+$('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
 
 $('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));
 $('#cancelMealEdit').onclick=resetMealForm;$('#saveDrink').onclick=()=>saveDrink().catch(e=>msg('Falha: '+e.message));
