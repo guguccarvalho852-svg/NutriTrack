@@ -222,7 +222,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
 const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), today=()=>new Date().toLocaleDateString('en-CA');
-let currentUser=null, mealsCache=[], itemsCache={}, drinksCache=[];
+let currentUser=null, mealsCache=[], itemsCache={}, drinksCache=[], customFoodsCache=[], foodFavoritesCache=[];
 
 const FOOD_BASE=[
 {id:'arroz-branco',name:'Arroz branco cozido',category:'Arroz e cereais',kcal:128,p:2.5,c:28.1,f:0.2},
@@ -256,19 +256,25 @@ const FOOD_BASE=[
 {id:'azeite',name:'Azeite de oliva',category:'Outros',kcal:884,p:0,c:0,f:100}
 ];
 const foodStorageKey='nutritrack-foodbank-v011';
-function getFoodCatalog(){try{return [...FOOD_BASE,...JSON.parse(localStorage.getItem(foodStorageKey)||'[]')]}catch{return [...FOOD_BASE]}}
-function getFoodFavorites(){try{return JSON.parse(localStorage.getItem(foodStorageKey+'-fav')||'[]')}catch{return []}}
+function getFoodCatalog(){return [...FOOD_BASE,...customFoodsCache]}
+function getFoodFavorites(){return foodFavoritesCache}
+async function loadFoodBankData(){
+ const [foods,favs]=await Promise.all([sb.from('user_foods').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false}),sb.from('user_food_favorites').select('food_key').eq('user_id',currentUser.id)]);
+ if(foods.error)throw foods.error;if(favs.error)throw favs.error;
+ customFoodsCache=(foods.data||[]).map(x=>({id:'custom-'+x.id,name:x.name,category:x.category,kcal:Number(x.kcal),p:Number(x.protein_g),c:Number(x.carbs_g),f:Number(x.fat_g)}));
+ foodFavoritesCache=(favs.data||[]).map(x=>x.food_key);
+}
 function renderFoodBank(){
  const target=$('#foodBankResults');if(!target)return;
  const q=($('#foodSearch').value||'').trim().toLocaleLowerCase('pt-BR'),cat=$('#foodCategory').value,favs=getFoodFavorites(),onlyFav=$('#showFoodFavorites').checked;
  const foods=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||f.category===cat)&&(!onlyFav||favs.includes(f.id)));
  $('#foodResultCount').textContent=`${foods.length} alimento(s) encontrado(s)`;target.replaceChildren();
  if(!foods.length){target.innerHTML='<div class="food-empty">Nenhum alimento encontrado. Tente outro termo ou cadastre um alimento personalizado.</div>';return}
- foods.forEach(f=>{const card=document.createElement('article');card.className='food-card';const top=document.createElement('div');top.className='itemhead';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=f.name;const meta=document.createElement('div');meta.className='food-meta';meta.textContent=f.category+' · por 100 g';info.append(title,meta);const fav=document.createElement('button');fav.className='food-fav';fav.type='button';fav.textContent=favs.includes(f.id)?'★':'☆';fav.title='Favoritar';fav.onclick=()=>{const next=getFoodFavorites();const i=next.indexOf(f.id);if(i>=0)next.splice(i,1);else next.push(f.id);localStorage.setItem(foodStorageKey+'-fav',JSON.stringify(next));renderFoodBank()};top.append(info,fav);
+ foods.forEach(f=>{const card=document.createElement('article');card.className='food-card';const top=document.createElement('div');top.className='itemhead';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=f.name;const meta=document.createElement('div');meta.className='food-meta';meta.textContent=f.category+' · por 100 g';info.append(title,meta);const fav=document.createElement('button');fav.className='food-fav';fav.type='button';fav.textContent=favs.includes(f.id)?'★':'☆';fav.title='Favoritar';fav.onclick=async()=>{const next=getFoodFavorites();const i=next.indexOf(f.id);let r;if(i>=0){r=await sb.from('user_food_favorites').delete().eq('user_id',currentUser.id).eq('food_key',f.id);if(!r.error)foodFavoritesCache=next.filter(x=>x!==f.id)}else{r=await sb.from('user_food_favorites').insert({user_id:currentUser.id,food_key:f.id});if(!r.error)foodFavoritesCache=[...next,f.id]}if(r?.error){msg('Não foi possível atualizar favorito: '+r.error.message);return}renderFoodBank()};top.append(info,fav);
  const macros=document.createElement('div');macros.className='food-macros';[['kcal',f.kcal+''],['Prot.',f.p+' g'],['Carb.',f.c+' g'],['Gord.',f.f+' g']].forEach(([l,v])=>{const el=document.createElement('span');el.innerHTML=`${l}<b>${v}</b>`;macros.append(el)});
- const bottom=document.createElement('div');bottom.className='food-card-bottom';const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent='Porção em gramas';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='2000';grams.step='1';grams.value='100';wrap.append(lab,grams);const add=document.createElement('button');add.type='button';add.className='smallbtn';add.textContent='Adicionar';add.onclick=()=>{const g=Number(grams.value);if(!Number.isFinite(g)||g<=0||g>2000){msg('Informe uma porção entre 1 e 2.000 g.');return}const kcal=Math.round(f.kcal*g/100);goPanel('meals');addFoodRow({food_name:f.name,quantity_g:g,calories_kcal:kcal});msg(`${f.name} adicionado à refeição. Revise a porção e salve.`);window.scrollTo({top:0,behavior:'smooth'})};bottom.append(wrap,add);card.append(top,macros,bottom);target.append(card)});
+ const bottom=document.createElement('div');bottom.className='food-card-bottom';const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent='Porção em gramas';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='2000';grams.step='1';grams.value='100';wrap.append(lab,grams);const add=document.createElement('button');add.type='button';add.className='smallbtn';add.textContent='Adicionar';add.onclick=()=>{const g=Number(grams.value);if(!Number.isFinite(g)||g<=0||g>2000){msg('Informe uma porção entre 1 e 2.000 g.');return}const kcal=Math.round(f.kcal*g/100);goPanel('meals');addFoodRow({food_name:f.name,quantity_g:g,calories_kcal:kcal,protein_g:+(f.p*g/100).toFixed(2),carbs_g:+(f.c*g/100).toFixed(2),fat_g:+(f.f*g/100).toFixed(2)});msg(`${f.name} adicionado à refeição. Revise a porção e salve.`);window.scrollTo({top:0,behavior:'smooth'})};bottom.append(wrap,add);card.append(top,macros,bottom);target.append(card)});
 }
-function saveCustomFood(){const name=$('#customFoodName').value.trim(),kcal=Number($('#customFoodKcal').value),p=Number($('#customFoodProtein').value||0),c=Number($('#customFoodCarbs').value||0),f=Number($('#customFoodFat').value||0);if(!name||$('#customFoodKcal').value===''||![kcal,p,c,f].every(Number.isFinite)||kcal<0||kcal>1000||[p,c,f].some(x=>x<0||x>100)){msg('Preencha nome e valores nutricionais válidos por 100 g.');return}const custom=(()=>{try{return JSON.parse(localStorage.getItem(foodStorageKey)||'[]')}catch{return []}})();custom.push({id:'custom-'+Date.now(),name,category:$('#customFoodCategory').value,kcal,p,c,f});localStorage.setItem(foodStorageKey,JSON.stringify(custom));['customFoodName','customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat'].forEach(id=>$('#'+id).value='');renderFoodBank();msg('Alimento adicionado ao catálogo deste dispositivo.');}
+async function saveCustomFood(){const name=$('#customFoodName').value.trim(),kcal=Number($('#customFoodKcal').value),p=Number($('#customFoodProtein').value||0),c=Number($('#customFoodCarbs').value||0),f=Number($('#customFoodFat').value||0);if(!name||$('#customFoodKcal').value===''||![kcal,p,c,f].every(Number.isFinite)||kcal<0||kcal>1000||[p,c,f].some(x=>x<0||x>100)){msg('Preencha nome e valores nutricionais válidos por 100 g.');return}const r=await sb.from('user_foods').insert({user_id:currentUser.id,name,category:$('#customFoodCategory').value,kcal,protein_g:p,carbs_g:c,fat_g:f}).select().single();if(r.error){msg('Erro ao salvar alimento no Supabase: '+r.error.message);return}customFoodsCache.unshift({id:'custom-'+r.data.id,name,category:r.data.category,kcal,p,c,f});['customFoodName','customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat'].forEach(id=>$('#'+id).value='');renderFoodBank();msg('Alimento salvo na sua conta e sincronizado.');}
 
 function msg(t){$('#status').textContent=t}
 function showApp(on){$('#auth').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on)}
@@ -337,7 +343,8 @@ function addFoodRow(food={}) {
  node.querySelector('.food-name').value=food.food_name||'';
  node.querySelector('.food-grams').value=food.quantity_g??'';
  node.querySelector('.food-kcal').value=food.calories_kcal??'';
- node.querySelector('.remove-food').onclick=()=>{if($('#foodRows').children.length>1)node.remove();else {node.querySelectorAll('input').forEach(i=>i.value='')}};
+ node.dataset.protein=food.protein_g??'';node.dataset.carbs=food.carbs_g??'';node.dataset.fat=food.fat_g??'';
+ node.querySelector('.remove-food').onclick=()=>{if($('#foodRows').children.length>1)node.remove();else {node.querySelectorAll('input').forEach(i=>i.value='');node.dataset.protein='';node.dataset.carbs='';node.dataset.fat=''}};
  $('#foodRows').append(node);
 }
 function resetMealForm(){
@@ -356,7 +363,7 @@ function makeAction(label,cls,fn){const b=document.createElement('button');b.tex
 async function loadAll(){
  const {data:{user},error:authErr}=await sb.auth.getUser();if(authErr)throw authErr;
  currentUser=user;if(!user){showApp(false);return}
- showApp(true);safeText($('#welcome'),user.email);loadProfileFields();await loadPreferences();
+ showApp(true);safeText($('#welcome'),user.email);loadProfileFields();await Promise.all([loadPreferences(),loadFoodBankData()]);
  const [mr,dr]=await Promise.all([
   sb.from('meals').select('*').order('meal_date',{ascending:false}).order('meal_time',{ascending:false}),
   sb.from('beverage_logs').select('*').order('log_date',{ascending:false}).order('logged_at',{ascending:false})
@@ -387,7 +394,8 @@ function renderMealList(target,arr){
   const info=document.createElement('div');const title=document.createElement('strong');
   title.textContent=`${m.meal_type} — ${m.meal_date}${m.meal_time?' às '+String(m.meal_time).slice(0,5):''}`;
   const desc=document.createElement('div');desc.className='small';desc.textContent=mealFoodsText(m);
-  info.append(title,desc);head.append(info);
+  const macroItems=(itemsCache[m.id]||[]).filter(i=>i.protein_g!=null||i.carbs_g!=null||i.fat_g!=null);if(macroItems.length){const macro=document.createElement('div');macro.className='small';const totals=['protein_g','carbs_g','fat_g'].map(k=>macroItems.reduce((a,i)=>a+Number(i[k]||0),0));macro.textContent=`Macros registrados: ${totals[0].toFixed(1)} g proteínas · ${totals[1].toFixed(1)} g carboidratos · ${totals[2].toFixed(1)} g gorduras`;info.append(title,desc,macro)}else info.append(title,desc);
+  head.append(info);
   const actions=document.createElement('div');actions.className='actions';
   actions.append(makeAction('Editar','secondary',()=>editMeal(m.id)),makeAction('Excluir','danger',()=>deleteMeal(m.id)));
   head.append(actions);box.append(head);
@@ -414,10 +422,11 @@ async function saveMeal(){
  const rows=[...$('#foodRows').querySelectorAll('.foodrow')].map(r=>({
   food_name:r.querySelector('.food-name').value.trim(),
   quantity_g:r.querySelector('.food-grams').value===''?null:Number(r.querySelector('.food-grams').value),
-  calories_kcal:r.querySelector('.food-kcal').value===''?null:Number(r.querySelector('.food-kcal').value)
+  calories_kcal:r.querySelector('.food-kcal').value===''?null:Number(r.querySelector('.food-kcal').value),
+  protein_g:r.dataset.protein===''?null:Number(r.dataset.protein),carbs_g:r.dataset.carbs===''?null:Number(r.dataset.carbs),fat_g:r.dataset.fat===''?null:Number(r.dataset.fat)
  })).filter(x=>x.food_name);
  if(!date||!rows.length){msg('Informe a data e pelo menos um alimento.');return}
- if(rows.some(x=>(x.quantity_g!==null&&x.quantity_g<0)||(x.calories_kcal!==null&&x.calories_kcal<0))){msg('Quantidade e calorias não podem ser negativas.');return}
+ if(rows.some(x=>(x.quantity_g!==null&&x.quantity_g<0)||(x.calories_kcal!==null&&x.calories_kcal<0)||[x.protein_g,x.carbs_g,x.fat_g].some(v=>v!==null&&v<0))){msg('Quantidade e calorias não podem ser negativas.');return}
  const existing=$('#editingMealId').value;
  const payload={user_id:currentUser.id,meal_date:date,meal_time:time||null,meal_type:type,description:rows.map(x=>x.food_name).join(', '),notes:$('#mealNotes').value.trim()};
  let result;
@@ -494,7 +503,7 @@ $('#foodPhoto').addEventListener('change',()=>{
  $('#photoStatus').textContent='Foto selecionada. A análise por IA ainda não está ativada; a imagem permanece apenas nesta prévia do navegador.';
 });
 $('#saveProfile').onclick=()=>saveProfile().catch(e=>msg('Falha ao salvar perfil: '+e.message));
-$('#foodSearch').addEventListener('input',renderFoodBank);$('#foodCategory').addEventListener('change',renderFoodBank);$('#showFoodFavorites').addEventListener('change',renderFoodBank);$('#saveCustomFood').onclick=saveCustomFood;
+$('#foodSearch').addEventListener('input',renderFoodBank);$('#foodCategory').addEventListener('change',renderFoodBank);$('#showFoodFavorites').addEventListener('change',renderFoodBank);$('#saveCustomFood').onclick=()=>saveCustomFood().catch(e=>msg('Falha ao salvar alimento: '+e.message));
 $('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
 
 $('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));

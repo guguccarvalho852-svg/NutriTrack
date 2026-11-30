@@ -1,22 +1,30 @@
-NutriTrack v0.11 — Banco de alimentos
+NutriTrack v0.11.1 — Banco de alimentos integrado
 
-INSTALAÇÃO
-1. Extraia este ZIP. Os arquivos estão diretamente na raiz.
-2. No repositório GitHub, substitua index.html e sw.js pelos desta versão.
-3. Mantenha seu config.js atual, manifest.webmanifest e a pasta supabase.
-4. Não execute SQL: esta versão não altera tabelas existentes.
-5. Faça commit das alterações e aguarde o GitHub Pages publicar.
-6. Abra o site com ?v=011 no final do endereço e atualize com Ctrl+Shift+R.
+ANTES DE INSTALAR
+Esta versão corrige a integração incompleta da v0.11. Ela usa duas tabelas novas e acrescenta três colunas em meal_items. A migração é aditiva e preserva todos os registros existentes.
 
-NOVIDADES
-- Banco de alimentos com pesquisa por nome e categoria.
-- Informações de referência por 100 g: energia, proteínas, carboidratos e gorduras.
-- Campo de porção em gramas e cálculo proporcional de kcal.
-- Envio do alimento selecionado diretamente para o formulário de refeição.
-- Favoritos e cadastro de alimentos personalizados.
+PASSO 1 — SUPABASE
+1. Abra o projeto NutriTrack no Supabase.
+2. Entre em SQL Editor > New query.
+3. Abra o arquivo supabase/schema_v011.sql deste ZIP.
+4. Copie todo o conteúdo, cole no SQL Editor e clique em Run.
+5. Confirme que aparece Success.
+
+PASSO 2 — GITHUB
+1. Extraia o ZIP. Os arquivos estão diretamente na raiz.
+2. Substitua index.html e sw.js no repositório.
+3. Substitua/adiciona a pasta supabase incluindo schema_v011.sql. Mantenha config.js e manifest.webmanifest atuais.
+4. Faça commit e aguarde o GitHub Pages publicar.
+5. Abra o site com ?v=0111 e pressione Ctrl+Shift+R.
+
+O QUE FOI CORRIGIDO/IMPLEMENTADO
+- Favoritos salvos na conta Supabase, sincronizados entre dispositivos.
+- Alimentos personalizados salvos na conta Supabase, sincronizados entre dispositivos.
+- Macros (proteínas, carboidratos e gorduras) enviados do banco para a refeição e gravados em meal_items junto com quantidade e calorias.
+- Macros registrados aparecem no histórico da refeição.
+- Catálogo-base continua disponível para todos os usuários, com valores aproximados por 100 g.
 
 IMPORTANTE
-- O catálogo inicial é uma referência educativa aproximada. Marca, receita, variedade e preparo alteram os valores.
-- O catálogo personalizado e os favoritos ficam salvos no navegador/dispositivo atual, não sincronizados com a conta.
-- O registro atual de refeições salva nome, gramas e kcal na estrutura já existente. Os macros são exibidos como referência no catálogo, mas ainda não são gravados no histórico.
-- Nenhum dado, tabela ou chave do Supabase precisa ser apagado ou substituído.
+- Não apague tabelas, não substitua config.js e não execute novamente os SQL antigos.
+- A migração v0.11.1 deve ser executada uma vez no projeto existente. Ela não apaga nem recria meals, meal_items, beverage_logs ou user_preferences.
+- Valores nutricionais são referências aproximadas; confira rótulos de produtos e fontes confiáveis.
