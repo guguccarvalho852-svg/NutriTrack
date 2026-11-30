@@ -1,34 +1,38 @@
-# NutriTrack v0.7 — instalação
+# NutriTrack v0.8 — estrutura preparada para IA
 
-## Conteúdo
-- `index.html`: interface v0.7 com visão geral, alimentação, bebidas, histórico e relatórios.
-- `config.js`: URL e chave publicável do projeto Supabase fornecidas pelo usuário.
-- `supabase/schema_v07.sql`: migração do banco de dados.
-- `manifest.webmanifest` e `sw.js`: suporte básico de instalação/cache.
+## O que mudou
+- Interface visual renovada, responsiva e com navegação ampliada.
+- Novo painel NutriTrack IA, com seleção e pré-visualização local de foto.
+- Novos painéis de receitas e preferências alimentares.
+- Preferências (alimentos que gosta/não gosta e observações) salvas por usuário no Supabase.
+- Mantidos os módulos existentes de alimentação, bebidas, histórico e relatórios.
+
+## Importante: IA ainda não ativada
+Esta versão NÃO envia fotos para análise, NÃO identifica alimentos automaticamente e NÃO gera receitas com IA ainda. A prévia da foto é local no navegador. A integração será ativada em uma etapa posterior, usando uma função segura no servidor (Supabase Edge Function), sem colocar chave secreta no GitHub.
+
+A configuração de uma conta de API e eventual cobrança deve respeitar os requisitos de idade do serviço e ser feita com a participação de um responsável adulto, se necessário. O usuário tem 17 anos.
 
 ## Passo 1 — Atualizar o banco
 1. Abra o projeto NutriTrack no Supabase.
-2. Entre em **SQL Editor**.
-3. Abra `supabase/schema_v07.sql`, copie todo o conteúdo e cole no SQL Editor.
-4. Clique em **Run**.
-5. Confirme que aparece sucesso. A migração mantém `meals` e `water_logs` e cria `meal_items` e `beverage_logs`.
+2. Entre em SQL Editor e crie uma nova query.
+3. Abra `supabase/schema_v08.sql`, copie todo o conteúdo e cole no SQL Editor.
+4. Clique em Run. A migração cria apenas `user_preferences` e não apaga tabelas nem registros existentes.
 
 ## Passo 2 — Atualizar o GitHub
 1. Faça backup dos arquivos atuais.
-2. Substitua `index.html`, `config.js`, `manifest.webmanifest` e `sw.js` pelos arquivos desta pasta.
-3. Envie a pasta `supabase` com `schema_v07.sql` para o repositório.
-4. Mantenha os arquivos na raiz do repositório, exceto `schema_v07.sql`, que fica dentro de `supabase`.
-5. Aguarde o GitHub Pages concluir a publicação.
+2. Envie/substitua `index.html`, `sw.js` e os demais arquivos da raiz pelos arquivos desta versão.
+3. Envie a pasta `supabase` contendo também `schema_v08.sql`.
+4. Não apague `schema_v07.sql`; mantenha as duas migrações no repositório.
+5. Faça Commit changes e aguarde a publicação do GitHub Pages.
 
 ## Passo 3 — Testar
-1. Abra o site e atualize com `Ctrl + F5`.
-2. Entre com sua conta existente.
-3. Crie uma refeição com dois alimentos, quantidades em gramas e kcal opcionais.
-4. Crie registros de água e outra bebida.
-5. Confira os históricos, edite um registro, exclua um registro de teste e atualize a página.
+1. Abra o site e atualize com Ctrl + F5.
+2. Entre com a conta existente.
+3. Abra Preferências, preencha alimentos de que gosta e não gosta e salve.
+4. Atualize a página e confirme que as preferências continuam lá.
+5. Abra IA alimentar e selecione uma foto para testar apenas a pré-visualização.
 
-## Importante
-- Não publique nem compartilhe uma chave `service_role` ou `sb_secret_`. O `config.js` deste pacote contém apenas a chave publicável que estava no arquivo enviado.
-- O app não calcula automaticamente calorias nem reconhece alimentos por foto nesta versão. As kcal são opcionais e informadas manualmente.
-- Os registros antigos de refeições permanecem no histórico. Os registros antigos da tabela `water_logs` permanecem no banco; a nova interface passa a registrar bebidas individualmente em `beverage_logs`.
-- Use registros de teste para validar a versão antes de inserir dados pessoais.
+## Segurança
+- Não coloque chave de API da OpenAI, `service_role` ou `sb_secret_` no `config.js` ou no GitHub.
+- A chave de IA, quando configurada, deverá ficar em segredo no Supabase Edge Function.
+- A análise nutricional por imagem será aproximada e deverá permitir revisão antes de salvar.

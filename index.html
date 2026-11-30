@@ -29,6 +29,36 @@ button.secondary{background:#e8eef8;color:var(--ink)}button.danger{background:#b
 .pill{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:3px 8px;border-radius:99px;font-size:12px}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 @media(max-width:600px){.foodrow{grid-template-columns:1fr 1fr}.foodrow .foodname{grid-column:1/-1}.foodrow button{grid-column:2}.itemhead{display:block}}
+
+/* NutriTrack v0.8 visual refresh */
+:root{--ink:#152238;--muted:#66758b;--line:#e6ebf2;--blue:#2878e5;--bg:#f4f7fb;--card:#fff}
+body{background:linear-gradient(180deg,#eef4fc 0,#f6f8fc 230px);color:var(--ink)}
+header{background:linear-gradient(115deg,#101d35,#183d68 70%,#2563a5);padding-top:25px;padding-bottom:25px}
+header h1{font-size:29px;letter-spacing:-.6px}
+header p{color:#d6e5f7}
+main{max-width:1120px;margin:22px auto}
+.card{border:1px solid #e5ebf3;border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 8px 26px rgba(24,48,82,.055)}
+h2{font-size:19px;letter-spacing:-.2px}
+input,select,textarea{border:1px solid #d6dfeb;border-radius:11px;padding:12px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#6ba5ed;box-shadow:0 0 0 3px rgba(40,120,229,.12)}
+button{border-radius:11px;background:linear-gradient(135deg,#2878e5,#2366c4);padding:12px 15px;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button.secondary,.nav button{background:#edf3fb;color:#29415f}
+.nav{position:sticky;top:0;z-index:5;background:rgba(244,247,251,.92);backdrop-filter:blur(12px);padding:9px;border:1px solid #e5ebf3;border-radius:15px}
+.nav button{border-radius:10px;padding:10px 13px}
+.nav button.active{background:#236ed1;color:white}
+.metric-card{background:linear-gradient(145deg,#fff,#f7faff);border:1px solid #e5edf7;border-radius:15px;padding:16px}
+.metric{font-size:28px;color:#1d5eaa}
+.status{border:1px solid #d8e8fb;border-radius:12px}
+.item{padding:14px 0}
+.pill{background:#eaf3ff;color:#1e5fae}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.feature-card{background:linear-gradient(145deg,#fff,#f7faff);border:1px solid #e2eaf5;border-radius:15px;padding:16px}
+.feature-icon{font-size:23px;margin-bottom:8px}
+.notice{background:#f0f6ff;border:1px solid #dceaff;color:#31577e;border-radius:13px;padding:13px;font-size:14px}
+.photo-preview{display:block;max-width:100%;max-height:320px;object-fit:contain;border-radius:14px;margin-top:12px;border:1px solid var(--line)}
+@media(max-width:600px){main{margin:12px auto}.card{padding:15px}.nav{position:static}.nav button{flex:1 1 auto}.foodrow{gap:8px}}
+
 </style>
 </head>
 <body>
@@ -50,6 +80,9 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <button data-panel="drinks">Bebidas</button>
 <button data-panel="history">Histórico</button>
 <button data-panel="reports">Relatórios</button>
+<button data-panel="assistant">IA alimentar</button>
+<button data-panel="recipes">Receitas</button>
+<button data-panel="preferences">Preferências</button>
 </nav>
 
 <section id="panel-dashboard" class="panel">
@@ -111,6 +144,55 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <div class="metric-card"><div class="small">Calorias informadas/estimadas</div><div class="metric" id="weekKcal">— kcal</div></div>
 </div><p class="muted">Relatório descritivo dos registros, sem metas de consumo ou avaliação da alimentação.</p></div>
 </section>
+
+<section id="panel-assistant" class="panel hidden">
+ <div class="card">
+  <h2>NutriTrack IA</h2>
+  <p class="muted">Um espaço preparado para analisar fotos e ajudar a organizar refeições com base nas suas preferências.</p>
+  <div class="feature-grid">
+   <div class="feature-card"><div class="feature-icon">📷</div><strong>Identificar comida por foto</strong><p class="small">A IA poderá reconhecer alimentos e estimar porções e nutrientes. Você poderá revisar e corrigir antes de registrar.</p></div>
+   <div class="feature-card"><div class="feature-icon">💬</div><strong>Assistente alimentar</strong><p class="small">Poderá responder dúvidas, sugerir combinações e considerar alimentos de que você gosta ou não gosta.</p></div>
+   <div class="feature-card"><div class="feature-icon">🥗</div><strong>Planejamento flexível</strong><p class="small">Sugestões variadas, sem metas rígidas ou dietas restritivas automáticas.</p></div>
+  </div>
+  <hr>
+  <h3>Teste de foto (prévia)</h3>
+  <label for="foodPhoto">Escolher ou tirar foto de uma refeição</label>
+  <input id="foodPhoto" type="file" accept="image/*" capture="environment">
+  <img id="foodPhotoPreview" class="photo-preview hidden" alt="Prévia da foto selecionada">
+  <div id="photoStatus" class="notice" style="margin-top:12px">A seleção e pré-visualização da foto já estão disponíveis. A análise automática será ativada quando a integração segura com a IA estiver configurada.</div>
+  <p class="small">As calorias e porções identificadas por imagem serão estimativas, não medições exatas. A foto não será enviada para nenhum serviço nesta versão.</p>
+ </div>
+</section>
+
+<section id="panel-recipes" class="panel hidden">
+ <div class="card">
+  <h2>Receitas e ideias de refeições</h2>
+  <p>Este módulo será conectado ao assistente para sugerir receitas conforme seus gostos, ingredientes disponíveis e variedade alimentar.</p>
+  <div class="feature-grid">
+   <div class="feature-card"><div class="feature-icon">🍳</div><strong>Receitas personalizadas</strong><p class="small">Ideias com ingredientes que você costuma gostar.</p></div>
+   <div class="feature-card"><div class="feature-icon">🛒</div><strong>O que tenho em casa?</strong><p class="small">Sugestões a partir dos ingredientes que você informar.</p></div>
+   <div class="feature-card"><div class="feature-icon">📅</div><strong>Organização semanal</strong><p class="small">Combinações flexíveis para variar as refeições.</p></div>
+  </div>
+  <div class="notice">A geração automática de receitas será ativada junto com a conexão à IA. Enquanto isso, preencha suas preferências para que o sistema tenha essas informações preparadas.</div>
+  <button type="button" onclick="goPanel('preferences')">Configurar minhas preferências</button>
+ </div>
+</section>
+
+<section id="panel-preferences" class="panel hidden">
+ <div class="card">
+  <h2>Minhas preferências alimentares</h2>
+  <p class="muted">Essas informações serão salvas na sua conta e poderão orientar as futuras sugestões da IA.</p>
+  <label for="foodsLiked">Alimentos e pratos de que gosto</label>
+  <textarea id="foodsLiked" rows="3" placeholder="Ex.: arroz, feijão, frango, massas, frutas..."></textarea>
+  <label for="foodsDisliked">Alimentos de que não gosto</label>
+  <textarea id="foodsDisliked" rows="3" placeholder="Ex.: cebola, peixe, determinados legumes..."></textarea>
+  <label for="foodNotes">Outras preferências (opcional)</label>
+  <textarea id="foodNotes" rows="3" placeholder="Ex.: receitas simples, pouco tempo para cozinhar, ingredientes acessíveis..."></textarea>
+  <button id="savePreferences">Salvar preferências</button>
+  <p class="small">Você poderá alterar essas informações quando quiser. Não inclua dados pessoais desnecessários.</p>
+ </div>
+</section>
+
 </section>
 </main>
 
@@ -140,6 +222,30 @@ function goPanel(name){
 }
 window.goPanel=goPanel;
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goPanel(b.dataset.panel)));
+
+async function loadPreferences(){
+ if(!currentUser)return;
+ const r=await sb.from('user_preferences').select('*').eq('user_id',currentUser.id).maybeSingle();
+ if(r.error){msg('Não foi possível carregar preferências: '+r.error.message);return}
+ const p=r.data||{};
+ $('#foodsLiked').value=p.foods_liked||'';
+ $('#foodsDisliked').value=p.foods_disliked||'';
+ $('#foodNotes').value=p.notes||'';
+}
+async function savePreferences(){
+ if(!currentUser){msg('Entre na sua conta para salvar preferências.');return}
+ const payload={
+  user_id:currentUser.id,
+  foods_liked:$('#foodsLiked').value.trim(),
+  foods_disliked:$('#foodsDisliked').value.trim(),
+  notes:$('#foodNotes').value.trim(),
+  updated_at:new Date().toISOString()
+ };
+ const r=await sb.from('user_preferences').upsert(payload,{onConflict:'user_id'});
+ if(r.error){msg('Erro ao salvar preferências: '+r.error.message);return}
+ msg('Preferências salvas com sucesso.');
+}
+
 function addFoodRow(food={}) {
  const node=$('#foodRowTemplate').content.firstElementChild.cloneNode(true);
  node.querySelector('.food-name').value=food.food_name||'';
@@ -164,7 +270,7 @@ function makeAction(label,cls,fn){const b=document.createElement('button');b.tex
 async function loadAll(){
  const {data:{user},error:authErr}=await sb.auth.getUser();if(authErr)throw authErr;
  currentUser=user;if(!user){showApp(false);return}
- showApp(true);safeText($('#welcome'),user.email);
+ showApp(true);safeText($('#welcome'),user.email);await loadPreferences();
  const [mr,dr]=await Promise.all([
   sb.from('meals').select('*').order('meal_date',{ascending:false}).order('meal_time',{ascending:false}),
   sb.from('beverage_logs').select('*').order('log_date',{ascending:false}).order('logged_at',{ascending:false})
@@ -292,6 +398,16 @@ async function updateSummaries(){
  set('weekMeals',weekMeals.length);set('weekDrinks',weekDrinks.length);set('weekMl',sumMl(weekDrinks)+' ml');
  const wk=sumKcal(weekMeals);set('weekKcal',wk?wk+' kcal':'— kcal');
 }
+
+$('#foodPhoto').addEventListener('change',()=>{
+ const file=$('#foodPhoto').files?.[0],preview=$('#foodPhotoPreview');
+ if(!file){preview.src='';preview.classList.add('hidden');return}
+ if(!file.type.startsWith('image/')){msg('Selecione um arquivo de imagem.');return}
+ preview.src=URL.createObjectURL(file);preview.classList.remove('hidden');
+ $('#photoStatus').textContent='Foto selecionada. A análise por IA ainda não está ativada; a imagem permanece apenas nesta prévia do navegador.';
+});
+$('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
+
 $('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));
 $('#cancelMealEdit').onclick=resetMealForm;$('#saveDrink').onclick=()=>saveDrink().catch(e=>msg('Falha: '+e.message));
 $('#cancelDrinkEdit').onclick=resetDrinkForm;$('#filterMeals').onclick=loadHistory;$('#filterDrinks').onclick=loadHistory;
