@@ -1,31 +1,38 @@
-NutriTrack v0.9 — Redesign visual
+# NutriTrack v0.8 — estrutura preparada para IA
 
-O QUE MUDOU
-- Nova identidade visual em verde-menta, azul e branco.
-- Layout profissional com menu lateral no computador.
-- Navegação inferior adaptada para celular.
-- Cabeçalho interno com identificação da seção e conta.
-- Cartões, formulários, botões, campos e espaçamentos redesenhados.
-- Melhor adaptação para telas pequenas.
-- Atualização do cache do Service Worker para v0.9.
+## O que mudou
+- Interface visual renovada, responsiva e com navegação ampliada.
+- Novo painel NutriTrack IA, com seleção e pré-visualização local de foto.
+- Novos painéis de receitas e preferências alimentares.
+- Preferências (alimentos que gosta/não gosta e observações) salvas por usuário no Supabase.
+- Mantidos os módulos existentes de alimentação, bebidas, histórico e relatórios.
 
-O QUE FOI PRESERVADO
-- Integração Supabase e autenticação.
-- Registros de refeições, alimentos e bebidas.
-- Histórico, relatórios e preferências.
-- Estrutura SQL v0.7 e v0.8.
-- Prévia local de foto (a análise por IA continua desativada).
+## Importante: IA ainda não ativada
+Esta versão NÃO envia fotos para análise, NÃO identifica alimentos automaticamente e NÃO gera receitas com IA ainda. A prévia da foto é local no navegador. A integração será ativada em uma etapa posterior, usando uma função segura no servidor (Supabase Edge Function), sem colocar chave secreta no GitHub.
 
-INSTALAÇÃO NO GITHUB
-1. Baixe e extraia este ZIP no computador.
-2. Abra seu repositório NutriTrack no GitHub.
-3. Substitua os arquivos index.html, sw.js e manifest.webmanifest pelos arquivos desta versão.
-4. Mantenha seu config.js atual, com a URL e a chave publicável já configuradas. Não publique nem compartilhe chaves secretas.
-5. Mantenha a pasta supabase e os arquivos SQL existentes. Não execute novamente os SQLs apenas por causa do redesign.
-6. Aguarde o GitHub Pages atualizar o site.
-7. Abra o site e pressione Ctrl + Shift + R (ou Ctrl + F5) para recarregar sem cache.
+A configuração de uma conta de API e eventual cobrança deve respeitar os requisitos de idade do serviço e ser feita com a participação de um responsável adulto, se necessário. O usuário tem 17 anos.
 
-IMPORTANTE
-- Esta versão é uma atualização visual; não exige apagar, recriar ou alterar tabelas do Supabase.
-- Não apague registros, tabelas ou o projeto Supabase.
-- A IA de análise de fotos e geração automática de receitas ainda não está conectada.
+## Passo 1 — Atualizar o banco
+1. Abra o projeto NutriTrack no Supabase.
+2. Entre em SQL Editor e crie uma nova query.
+3. Abra `supabase/schema_v08.sql`, copie todo o conteúdo e cole no SQL Editor.
+4. Clique em Run. A migração cria apenas `user_preferences` e não apaga tabelas nem registros existentes.
+
+## Passo 2 — Atualizar o GitHub
+1. Faça backup dos arquivos atuais.
+2. Envie/substitua `index.html`, `sw.js` e os demais arquivos da raiz pelos arquivos desta versão.
+3. Envie a pasta `supabase` contendo também `schema_v08.sql`.
+4. Não apague `schema_v07.sql`; mantenha as duas migrações no repositório.
+5. Faça Commit changes e aguarde a publicação do GitHub Pages.
+
+## Passo 3 — Testar
+1. Abra o site e atualize com Ctrl + F5.
+2. Entre com a conta existente.
+3. Abra Preferências, preencha alimentos de que gosta e não gosta e salve.
+4. Atualize a página e confirme que as preferências continuam lá.
+5. Abra IA alimentar e selecione uma foto para testar apenas a pré-visualização.
+
+## Segurança
+- Não coloque chave de API da OpenAI, `service_role` ou `sb_secret_` no `config.js` ou no GitHub.
+- A chave de IA, quando configurada, deverá ficar em segredo no Supabase Edge Function.
+- A análise nutricional por imagem será aproximada e deverá permitir revisão antes de salvar.

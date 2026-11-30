@@ -1,0 +1,32 @@
+# NutriTrack v0.9.1 — Redesign completo
+
+Esta versão corrige o pacote anterior e entrega os arquivos diretamente na raiz do ZIP (sem uma pasta extra envolvendo o projeto).
+
+## O que muda visualmente
+- Identidade verde-menta, azul e branco.
+- Layout de plataforma com menu lateral fixo no computador.
+- Navegação inferior fixa no celular.
+- Painéis, cartões, formulários, botões, listas e indicadores redesenhados.
+- Login com apresentação renovada.
+- Melhor adaptação para telas pequenas.
+- Cache do service worker atualizado para forçar a nova versão.
+
+## Instalação no GitHub (importante)
+1. Faça uma cópia dos arquivos atuais do repositório.
+2. Extraia este ZIP no computador. Os arquivos `index.html`, `sw.js`, `manifest.webmanifest` e `config.js` estarão diretamente na pasta extraída.
+3. No GitHub, abra o repositório e entre na raiz (a mesma pasta onde já existe o `index.html`).
+4. Envie/substitua `index.html`, `sw.js` e `manifest.webmanifest` na raiz. NÃO coloque esses arquivos dentro de uma nova pasta.
+5. Preserve o `config.js` que já está no seu repositório, pois ele contém a configuração pública do seu projeto Supabase. Não é necessário substituí-lo.
+6. Preserve a pasta `supabase` inteira e todos os arquivos SQL existentes. Não execute SQL nesta atualização visual.
+7. Faça Commit changes e aguarde o GitHub Pages publicar.
+8. Abra o site com `?v=091` no final do endereço uma vez (exemplo: `https://SEU-USUARIO.github.io/SEU-REPOSITORIO/?v=091`) e depois pressione Ctrl+Shift+R.
+
+## O que foi preservado
+- IDs dos campos e botões usados pelo JavaScript.
+- Login e autenticação Supabase.
+- Tabelas `meals`, `meal_items`, `beverage_logs` e `user_preferences`.
+- Registro, edição e exclusão de refeições e bebidas.
+- Histórico, relatórios, preferências e prévia local de fotos.
+- Arquivos SQL v0.7 e v0.8.
+
+A IA de análise de fotos e geração de receitas ainda não está ativada nesta versão.
