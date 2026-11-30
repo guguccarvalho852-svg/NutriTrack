@@ -1,54 +1,306 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827"><title>NutriTrack</title>
-<link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>NutriTrack</title>
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
-:root{font-family:system-ui,sans-serif;color:#172033;background:#f4f7fb}*{box-sizing:border-box}
-body{margin:0}header{background:#101827;color:white;padding:22px max(18px,calc((100% - 900px)/2))}
-main{max-width:900px;margin:22px auto;padding:0 16px}.card{background:white;border:1px solid #e4e9f0;border-radius:14px;padding:18px;margin:14px 0}
-h1{margin:0;font-size:24px}h2{font-size:18px;margin:0 0 12px}label{display:block;font-weight:600;margin:10px 0 5px}
-input,select,textarea,button{font:inherit;width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px}
-button{background:#2563eb;color:white;border:0;font-weight:650;margin-top:10px}button.secondary{background:#e8eef8;color:#172033}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.muted{color:#64748b;font-size:14px}
-.row{display:flex;gap:8px;align-items:center}.row button{width:auto}.hidden{display:none!important}
-.item{border-top:1px solid #e5eaf1;padding:10px 0}.status{padding:9px;border-radius:8px;background:#eff6ff;color:#1d4ed8;margin:10px 0}
-</style></head><body>
-<header><h1>NutriTrack</h1><div>Organize sua alimentação e hidratação com equilíbrio.</div></header>
-<main><div id="status" class="status">Conectando ao Supabase...</div>
-<section class="card" id="auth"><h2>Entrar ou criar conta</h2>
-<label for="email">E-mail</label><input id="email" type="email" autocomplete="email">
-<label for="password">Senha</label><input id="password" type="password" autocomplete="current-password">
-<div class="grid"><button id="signup">Criar conta</button><button id="login" class="secondary">Entrar</button></div></section>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--blue:#2563eb;--bg:#f3f6fb;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#101827;color:#fff;padding:20px max(16px,calc((100% - 1050px)/2))}
+header h1{margin:0;font-size:25px}header p{margin:4px 0 0;color:#cbd5e1}
+main{max-width:1050px;margin:18px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:17px;margin:13px 0;box-shadow:0 2px 8px #0f172a08}
+h2{font-size:18px;margin:0 0 13px}h3{font-size:15px;margin:0 0 8px}
+label{display:block;font-weight:650;font-size:14px;margin:10px 0 5px}
+input,select,textarea,button{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+textarea{resize:vertical}button{background:var(--blue);color:#fff;border:0;font-weight:650;cursor:pointer;margin-top:9px}
+button.secondary{background:#e8eef8;color:var(--ink)}button.danger{background:#b91c1c;color:white}button.smallbtn{width:auto;padding:7px 10px;margin:3px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}
+.nav{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.nav button{width:auto;margin:0;background:#e8eef8;color:#172033}.nav button.active{background:#2563eb;color:white}
+.hidden{display:none!important}.status{background:#eff6ff;color:#1d4ed8;padding:10px 12px;border-radius:9px;margin:12px 0;font-size:14px}
+.muted,.small{color:var(--muted);font-size:13px}.metric{font-size:25px;font-weight:750;margin:3px 0}.metric-card{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+.itemhead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.actions{display:flex;gap:5px;flex-wrap:wrap}
+.foodrow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:7px;align-items:end;margin:9px 0}
+.foodrow label{font-size:12px}.foodrow button{margin:0;padding:9px}
+.pill{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:3px 8px;border-radius:99px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:600px){.foodrow{grid-template-columns:1fr 1fr}.foodrow .foodname{grid-column:1/-1}.foodrow button{grid-column:2}.itemhead{display:block}}
+</style>
+</head>
+<body>
+<header><h1>NutriTrack</h1><p>Organize sua alimentação e hidratação com equilíbrio.</p></header>
+<main>
+<div id="status" class="status">Conectando ao Supabase...</div>
+<section class="card" id="auth">
+<h2>Entrar ou criar conta</h2>
+<label>E-mail</label><input id="email" type="email" autocomplete="email">
+<label>Senha</label><input id="password" type="password" autocomplete="current-password">
+<div class="grid"><button id="signup">Criar conta</button><button id="login" class="secondary">Entrar</button></div>
+</section>
+
 <section id="app" class="hidden">
-<div class="card row"><div style="flex:1"><strong id="welcome">NutriTrack</strong><div class="muted">Seus registros pessoais</div></div><button id="logout" class="secondary">Sair</button></div>
-<section class="card"><h2>Registrar refeição</h2><div class="grid">
-<div><label for="mealDate">Data</label><input id="mealDate" type="date"></div>
-<div><label for="mealType">Tipo</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outro</option></select></div></div>
-<label for="description">O que você comeu?</label><input id="description" placeholder="Descreva a refeição">
-<label for="notes">Observações (opcional)</label><textarea id="notes" rows="2"></textarea><button id="saveMeal">Salvar refeição</button></section>
-<section class="card"><h2>Hidratação</h2><label for="glasses">Copos registrados hoje</label><input id="glasses" type="number" min="0" max="100" value="0"><button id="saveWater">Salvar hidratação</button></section>
-<section class="card"><h2>Histórico de refeições</h2><div id="mealsList" class="muted">Nenhuma refeição carregada.</div></section>
-</section></main>
+<div class="card"><div class="itemhead"><div><strong id="welcome"></strong><div class="small">Seus registros pessoais</div></div><button id="logout" class="secondary smallbtn">Sair</button></div></div>
+<nav class="nav" aria-label="Navegação principal">
+<button data-panel="dashboard" class="active">Visão geral</button>
+<button data-panel="meals">Alimentação</button>
+<button data-panel="drinks">Bebidas</button>
+<button data-panel="history">Histórico</button>
+<button data-panel="reports">Relatórios</button>
+</nav>
+
+<section id="panel-dashboard" class="panel">
+<div class="card"><h2>Resumo de hoje</h2><div class="grid">
+<div class="metric-card"><div class="small">Refeições registradas</div><div class="metric" id="todayMeals">0</div></div>
+<div class="metric-card"><div class="small">Bebidas registradas</div><div class="metric" id="todayDrinkCount">0</div></div>
+<div class="metric-card"><div class="small">Volume de bebidas</div><div class="metric" id="todayDrinkMl">0 ml</div></div>
+<div class="metric-card"><div class="small">Calorias informadas/estimadas</div><div class="metric" id="todayKcal">— kcal</div></div>
+</div><p class="muted">Os valores nutricionais são informativos e podem ser estimativas. Não representam metas obrigatórias.</p></div>
+<div class="grid">
+<div class="card"><h2>Adicionar refeição</h2><p class="small">Registre alimentos, porções e horário.</p><button onclick="goPanel('meals')">Registrar refeição</button></div>
+<div class="card"><h2>Adicionar bebida</h2><p class="small">Água e outras bebidas em mililitros.</p><button onclick="goPanel('drinks')">Registrar bebida</button></div>
+</div>
+</section>
+
+<section id="panel-meals" class="panel hidden">
+<div class="card">
+<h2 id="mealFormTitle">Registrar refeição</h2>
+<input type="hidden" id="editingMealId">
+<div class="grid">
+<div><label>Data</label><input id="mealDate" type="date"></div>
+<div><label>Horário</label><input id="mealTime" type="time"></div>
+<div><label>Tipo</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outro</option></select></div>
+</div>
+<label>Alimentos desta refeição</label>
+<div id="foodRows"></div>
+<button type="button" class="secondary" id="addFood">+ Adicionar alimento</button>
+<label>Observações (opcional)</label><textarea id="mealNotes" rows="2" placeholder="Ex.: preparado em casa"></textarea>
+<div class="grid"><button id="saveMeal">Salvar refeição</button><button id="cancelMealEdit" class="secondary hidden">Cancelar edição</button></div>
+<p class="muted">Informe as calorias se souber. Caso não saiba, deixe em branco; o aplicativo não inventará valores nutricionais.</p>
+</div>
+<div class="card"><h2>Refeições recentes</h2><div id="recentMeals" class="small">Carregando...</div></div>
+</section>
+
+<section id="panel-drinks" class="panel hidden">
+<div class="card">
+<h2 id="drinkFormTitle">Registrar bebida</h2><input type="hidden" id="editingDrinkId">
+<div class="grid">
+<div><label>Data</label><input id="drinkDate" type="date"></div>
+<div><label>Horário</label><input id="drinkTime" type="time"></div>
+<div><label>Bebida</label><select id="drinkType"><option>Água</option><option>Suco</option><option>Leite</option><option>Chá</option><option>Café</option><option>Refrigerante</option><option>Outra</option></select></div>
+<div><label>Volume (ml)</label><input id="drinkMl" type="number" min="1" step="1" placeholder="Ex.: 250"></div>
+</div>
+<button id="saveDrink">Salvar bebida</button><button id="cancelDrinkEdit" class="secondary hidden">Cancelar edição</button>
+</div>
+<div class="card"><h2>Bebidas recentes</h2><div id="recentDrinks" class="small">Carregando...</div></div>
+</section>
+
+<section id="panel-history" class="panel hidden">
+<div class="card"><h2>Histórico de alimentação</h2><div class="grid"><div><label>Data inicial</label><input id="mealFrom" type="date"></div><div><label>Data final</label><input id="mealTo" type="date"></div></div><button id="filterMeals" class="secondary">Filtrar refeições</button><div id="mealHistory"></div></div>
+<div class="card"><h2>Histórico de bebidas</h2><div class="grid"><div><label>Data inicial</label><input id="drinkFrom" type="date"></div><div><label>Data final</label><input id="drinkTo" type="date"></div></div><button id="filterDrinks" class="secondary">Filtrar bebidas</button><div id="drinkHistory"></div></div>
+</section>
+
+<section id="panel-reports" class="panel hidden">
+<div class="card"><h2>Resumo dos últimos 7 dias</h2><div class="grid">
+<div class="metric-card"><div class="small">Refeições registradas</div><div class="metric" id="weekMeals">0</div></div>
+<div class="metric-card"><div class="small">Bebidas registradas</div><div class="metric" id="weekDrinks">0</div></div>
+<div class="metric-card"><div class="small">Volume total de bebidas</div><div class="metric" id="weekMl">0 ml</div></div>
+<div class="metric-card"><div class="small">Calorias informadas/estimadas</div><div class="metric" id="weekKcal">— kcal</div></div>
+</div><p class="muted">Relatório descritivo dos registros, sem metas de consumo ou avaliação da alimentação.</p></div>
+</section>
+</section>
+</main>
+
+<template id="foodRowTemplate">
+<div class="foodrow">
+<div class="foodname"><label>Alimento</label><input class="food-name" placeholder="Ex.: arroz"></div>
+<div><label>Quantidade (g)</label><input class="food-grams" type="number" min="0" step="0.1" placeholder="150"></div>
+<div><label>Calorias (kcal)</label><input class="food-kcal" type="number" min="0" step="1" placeholder="Opcional"></div>
+<button type="button" class="danger remove-food" aria-label="Remover alimento">×</button>
+</div>
+</template>
+
 <script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
-const statusEl=document.querySelector('#status'),authEl=document.querySelector('#auth'),appEl=document.querySelector('#app');
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const today=new Date().toLocaleDateString('en-CA');document.querySelector('#mealDate').value=today;
-function msg(s){statusEl.textContent=s}function show(session){authEl.classList.toggle('hidden',!!session);appEl.classList.toggle('hidden',!session)}
-async function loadMeals(){const {data,error}=await supabase.from('meals').select('*').order('meal_date',{ascending:false}).order('created_at',{ascending:false});
-if(error){msg('Erro ao carregar refeições: '+error.message);return}const list=document.querySelector('#mealsList');list.innerHTML='';
-if(!data?.length){list.textContent='Nenhuma refeição registrada ainda.';return}
-data.forEach(m=>{const d=document.createElement('div');d.className='item';const b=document.createElement('strong');b.textContent=m.meal_type+' — '+m.meal_date;const p=document.createElement('div');p.textContent=m.description;d.append(b,p);if(m.notes){const n=document.createElement('small');n.textContent=m.notes;d.append(n)}list.append(d)})}
-async function loadWater(){const {data,error}=await supabase.from('water_logs').select('glasses').eq('log_date',today).maybeSingle();if(error){msg('Erro na hidratação: '+error.message);return}document.querySelector('#glasses').value=data?.glasses??0}
-async function refresh(){const {data:{user}}=await supabase.auth.getUser();if(!user){show(null);return}show(user);document.querySelector('#welcome').textContent=user.email||'Minha conta';await loadMeals();await loadWater()}
-document.querySelector('#signup').onclick=async()=>{const email=document.querySelector('#email').value.trim(),password=document.querySelector('#password').value;const {error}=await supabase.auth.signUp({email,password});msg(error?'Erro no cadastro: '+error.message:'Cadastro enviado. Confira seu e-mail se a confirmação estiver ativada.')};
-document.querySelector('#login').onclick=async()=>{const email=document.querySelector('#email').value.trim(),password=document.querySelector('#password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){msg('Erro no login: '+error.message);return}msg('Login realizado.');await refresh()};
-document.querySelector('#logout').onclick=async()=>{await supabase.auth.signOut();msg('Você saiu da conta.');await refresh()};
-document.querySelector('#saveMeal').onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return msg('Entre na sua conta primeiro.');const description=document.querySelector('#description').value.trim();if(!description)return msg('Descreva a refeição.');const {error}=await supabase.from('meals').insert({user_id:user.id,meal_date:document.querySelector('#mealDate').value,meal_type:document.querySelector('#mealType').value,description,notes:document.querySelector('#notes').value.trim()});if(error)return msg('Erro ao salvar: '+error.message);document.querySelector('#description').value='';document.querySelector('#notes').value='';msg('Refeição salva.');await loadMeals()};
-document.querySelector('#saveWater').onclick=async()=>{const {data:{user}}=await supabase.auth.getUser();if(!user)return msg('Entre na sua conta primeiro.');const glasses=Number(document.querySelector('#glasses').value);const {error}=await supabase.from('water_logs').upsert({user_id:user.id,log_date:today,glasses},{onConflict:'user_id,log_date'});msg(error?'Erro ao salvar hidratação: '+error.message:'Hidratação salva.')};
-supabase.auth.onAuthStateChange((_e,s)=>{show(s);if(s)setTimeout(refresh,0)});refresh().catch(e=>msg('Falha ao iniciar: '+e.message));
+const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=s=>document.querySelector(s), today=()=>new Date().toLocaleDateString('en-CA');
+let currentUser=null, mealsCache=[], itemsCache={}, drinksCache=[];
+function msg(t){$('#status').textContent=t}
+function showApp(on){$('#auth').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on)}
+function localTime(){return new Date().toTimeString().slice(0,5)}
+function goPanel(name){
+ document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
+ $('#panel-'+name).classList.remove('hidden');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
+ if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries();
+}
+window.goPanel=goPanel;
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goPanel(b.dataset.panel)));
+function addFoodRow(food={}) {
+ const node=$('#foodRowTemplate').content.firstElementChild.cloneNode(true);
+ node.querySelector('.food-name').value=food.food_name||'';
+ node.querySelector('.food-grams').value=food.quantity_g??'';
+ node.querySelector('.food-kcal').value=food.calories_kcal??'';
+ node.querySelector('.remove-food').onclick=()=>{if($('#foodRows').children.length>1)node.remove();else {node.querySelectorAll('input').forEach(i=>i.value='')}};
+ $('#foodRows').append(node);
+}
+function resetMealForm(){
+ $('#editingMealId').value='';$('#mealFormTitle').textContent='Registrar refeição';
+ $('#mealDate').value=today();$('#mealTime').value=localTime();$('#mealType').value='Café da manhã';
+ $('#mealNotes').value='';$('#foodRows').replaceChildren();addFoodRow();
+ $('#saveMeal').textContent='Salvar refeição';$('#cancelMealEdit').classList.add('hidden');
+}
+function resetDrinkForm(){
+ $('#editingDrinkId').value='';$('#drinkFormTitle').textContent='Registrar bebida';
+ $('#drinkDate').value=today();$('#drinkTime').value=localTime();$('#drinkType').value='Água';$('#drinkMl').value='';
+ $('#saveDrink').textContent='Salvar bebida';$('#cancelDrinkEdit').classList.add('hidden');
+}
+function safeText(el,text){el.textContent=text??''}
+function makeAction(label,cls,fn){const b=document.createElement('button');b.textContent=label;b.className='smallbtn '+(cls||'secondary');b.onclick=fn;return b}
+async function loadAll(){
+ const {data:{user},error:authErr}=await sb.auth.getUser();if(authErr)throw authErr;
+ currentUser=user;if(!user){showApp(false);return}
+ showApp(true);safeText($('#welcome'),user.email);
+ const [mr,dr]=await Promise.all([
+  sb.from('meals').select('*').order('meal_date',{ascending:false}).order('meal_time',{ascending:false}),
+  sb.from('beverage_logs').select('*').order('log_date',{ascending:false}).order('logged_at',{ascending:false})
+ ]);
+ if(mr.error)throw mr.error;if(dr.error)throw dr.error;
+ mealsCache=mr.data||[];drinksCache=dr.data||[];
+ const ids=mealsCache.map(m=>m.id);
+ itemsCache={};
+ if(ids.length){
+  const ir=await sb.from('meal_items').select('*').in('meal_id',ids);
+  if(ir.error)throw ir.error;
+  (ir.data||[]).forEach(i=>(itemsCache[i.meal_id]??=[]).push(i));
+ }
+ renderRecent();await updateSummaries();
+ msg('Dados sincronizados.');
+}
+function mealFoodsText(m){
+ const items=itemsCache[m.id]||[];
+ if(items.length)return items.map(i=>`${i.food_name}${i.quantity_g!=null?' — '+i.quantity_g+' g':''}${i.calories_kcal!=null?' — '+i.calories_kcal+' kcal':''}`).join('; ');
+ return m.description||'Refeição sem descrição';
+}
+function renderMealList(target,arr){
+ target.replaceChildren();
+ if(!arr.length){target.textContent='Nenhuma refeição encontrada.';return}
+ arr.forEach(m=>{
+  const box=document.createElement('div');box.className='item';
+  const head=document.createElement('div');head.className='itemhead';
+  const info=document.createElement('div');const title=document.createElement('strong');
+  title.textContent=`${m.meal_type} — ${m.meal_date}${m.meal_time?' às '+String(m.meal_time).slice(0,5):''}`;
+  const desc=document.createElement('div');desc.className='small';desc.textContent=mealFoodsText(m);
+  info.append(title,desc);head.append(info);
+  const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeAction('Editar','secondary',()=>editMeal(m.id)),makeAction('Excluir','danger',()=>deleteMeal(m.id)));
+  head.append(actions);box.append(head);
+  if(m.notes){const n=document.createElement('p');n.className='small';n.textContent='Observações: '+m.notes;box.append(n)}
+  target.append(box);
+ });
+}
+function renderDrinkList(target,arr){
+ target.replaceChildren();
+ if(!arr.length){target.textContent='Nenhuma bebida encontrada.';return}
+ arr.forEach(d=>{
+  const box=document.createElement('div');box.className='item';const head=document.createElement('div');head.className='itemhead';
+  const info=document.createElement('div');const title=document.createElement('strong');
+  title.textContent=`${d.beverage_type} — ${d.log_date} às ${String(d.logged_at||'').slice(0,5)}`;
+  const sub=document.createElement('div');sub.className='small';sub.textContent=`${d.volume_ml} ml`;
+  info.append(title,sub);head.append(info);const actions=document.createElement('div');actions.className='actions';
+  actions.append(makeAction('Editar','secondary',()=>editDrink(d.id)),makeAction('Excluir','danger',()=>deleteDrink(d.id)));
+  head.append(actions);box.append(head);target.append(box);
+ });
+}
+function renderRecent(){renderMealList($('#recentMeals'),mealsCache.slice(0,5));renderDrinkList($('#recentDrinks'),drinksCache.slice(0,5))}
+async function saveMeal(){
+ const date=$('#mealDate').value, time=$('#mealTime').value, type=$('#mealType').value;
+ const rows=[...$('#foodRows').querySelectorAll('.foodrow')].map(r=>({
+  food_name:r.querySelector('.food-name').value.trim(),
+  quantity_g:r.querySelector('.food-grams').value===''?null:Number(r.querySelector('.food-grams').value),
+  calories_kcal:r.querySelector('.food-kcal').value===''?null:Number(r.querySelector('.food-kcal').value)
+ })).filter(x=>x.food_name);
+ if(!date||!rows.length){msg('Informe a data e pelo menos um alimento.');return}
+ if(rows.some(x=>(x.quantity_g!==null&&x.quantity_g<0)||(x.calories_kcal!==null&&x.calories_kcal<0))){msg('Quantidade e calorias não podem ser negativas.');return}
+ const existing=$('#editingMealId').value;
+ const payload={user_id:currentUser.id,meal_date:date,meal_time:time||null,meal_type:type,description:rows.map(x=>x.food_name).join(', '),notes:$('#mealNotes').value.trim()};
+ let result;
+ if(existing)result=await sb.from('meals').update(payload).eq('id',existing).eq('user_id',currentUser.id).select().single();
+ else result=await sb.from('meals').insert(payload).select().single();
+ if(result.error){msg('Erro ao salvar refeição: '+result.error.message);return}
+ const mealId=result.data.id;
+ if(existing){const del=await sb.from('meal_items').delete().eq('meal_id',mealId);if(del.error){msg('Refeição atualizada, mas houve erro ao atualizar os alimentos: '+del.error.message);return}}
+ const itemRows=rows.map(x=>({...x,meal_id:mealId,user_id:currentUser.id}));
+ const ins=await sb.from('meal_items').insert(itemRows);
+ if(ins.error){msg('Refeição salva, mas houve erro nos alimentos: '+ins.error.message);return}
+ resetMealForm();msg('Refeição salva.');await loadAll();
+}
+async function editMeal(id){
+ const m=mealsCache.find(x=>x.id===id);if(!m)return;
+ $('#editingMealId').value=id;$('#mealFormTitle').textContent='Editar refeição';
+ $('#mealDate').value=m.meal_date;$('#mealTime').value=(m.meal_time||'').slice(0,5);$('#mealType').value=m.meal_type;
+ $('#mealNotes').value=m.notes||'';$('#foodRows').replaceChildren();
+ (itemsCache[id]||[]).forEach(i=>addFoodRow(i));if(!(itemsCache[id]||[]).length)addFoodRow({food_name:m.description});
+ $('#saveMeal').textContent='Salvar alterações';$('#cancelMealEdit').classList.remove('hidden');goPanel('meals');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteMeal(id){
+ if(!confirm('Excluir esta refeição e seus alimentos?'))return;
+ const r=await sb.from('meals').delete().eq('id',id).eq('user_id',currentUser.id);
+ if(r.error){msg('Erro ao excluir refeição: '+r.error.message);return}
+ msg('Refeição excluída.');await loadAll();
+}
+async function saveDrink(){
+ const volume=Number($('#drinkMl').value),date=$('#drinkDate').value;
+ if(!date||!Number.isFinite(volume)||volume<=0){msg('Informe a data e um volume em ml maior que zero.');return}
+ const payload={user_id:currentUser.id,log_date:date,logged_at:$('#drinkTime').value||null,beverage_type:$('#drinkType').value,volume_ml:volume};
+ const id=$('#editingDrinkId').value;
+ const r=id?await sb.from('beverage_logs').update(payload).eq('id',id).eq('user_id',currentUser.id):await sb.from('beverage_logs').insert(payload);
+ if(r.error){msg('Erro ao salvar bebida: '+r.error.message);return}
+ resetDrinkForm();msg('Bebida salva.');await loadAll();
+}
+function editDrink(id){
+ const d=drinksCache.find(x=>x.id===id);if(!d)return;
+ $('#editingDrinkId').value=id;$('#drinkFormTitle').textContent='Editar bebida';$('#drinkDate').value=d.log_date;
+ $('#drinkTime').value=(d.logged_at||'').slice(0,5);$('#drinkType').value=d.beverage_type;$('#drinkMl').value=d.volume_ml;
+ $('#saveDrink').textContent='Salvar alterações';$('#cancelDrinkEdit').classList.remove('hidden');goPanel('drinks');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteDrink(id){
+ if(!confirm('Excluir este registro de bebida?'))return;
+ const r=await sb.from('beverage_logs').delete().eq('id',id).eq('user_id',currentUser.id);
+ if(r.error){msg('Erro ao excluir bebida: '+r.error.message);return}
+ msg('Bebida excluída.');await loadAll();
+}
+function dateWithin(d,from,to){return (!from||d>=from)&&(!to||d<=to)}
+async function loadHistory(){
+ const mf=$('#mealFrom').value,mt=$('#mealTo').value,df=$('#drinkFrom').value,dt=$('#drinkTo').value;
+ renderMealList($('#mealHistory'),mealsCache.filter(m=>dateWithin(m.meal_date,mf,mt)));
+ renderDrinkList($('#drinkHistory'),drinksCache.filter(d=>dateWithin(d.log_date,df,dt)));
+}
+async function updateSummaries(){
+ if(!currentUser)return;
+ const t=today(),weekStart=new Date();weekStart.setDate(weekStart.getDate()-6);const start=weekStart.toLocaleDateString('en-CA');
+ const todayMeals=mealsCache.filter(m=>m.meal_date===t),todayDrinks=drinksCache.filter(d=>d.log_date===t),weekMeals=mealsCache.filter(m=>m.meal_date>=start&&m.meal_date<=t),weekDrinks=drinksCache.filter(d=>d.log_date>=start&&d.log_date<=t);
+ const sumMl=arr=>arr.reduce((s,x)=>s+Number(x.volume_ml||0),0);
+ const sumKcal=arr=>arr.reduce((s,m)=>s+(itemsCache[m.id]||[]).reduce((a,i)=>a+Number(i.calories_kcal||0),0),0);
+ const set=(id,v)=>safeText($('#'+id),String(v));
+ set('todayMeals',todayMeals.length);set('todayDrinkCount',todayDrinks.length);set('todayDrinkMl',sumMl(todayDrinks)+' ml');
+ const tk=sumKcal(todayMeals);set('todayKcal',tk?tk+' kcal':'— kcal');
+ set('weekMeals',weekMeals.length);set('weekDrinks',weekDrinks.length);set('weekMl',sumMl(weekDrinks)+' ml');
+ const wk=sumKcal(weekMeals);set('weekKcal',wk?wk+' kcal':'— kcal');
+}
+$('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));
+$('#cancelMealEdit').onclick=resetMealForm;$('#saveDrink').onclick=()=>saveDrink().catch(e=>msg('Falha: '+e.message));
+$('#cancelDrinkEdit').onclick=resetDrinkForm;$('#filterMeals').onclick=loadHistory;$('#filterDrinks').onclick=loadHistory;
+$('#signup').onclick=async()=>{const r=await sb.auth.signUp({email:$('#email').value.trim(),password:$('#password').value});msg(r.error?'Erro: '+r.error.message:'Cadastro enviado. Confira seu e-mail caso a confirmação esteja ativada.')};
+$('#login').onclick=async()=>{const r=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(r.error){msg('Erro: '+r.error.message);return}msg('Login realizado.');await loadAll()};
+$('#logout').onclick=async()=>{await sb.auth.signOut();showApp(false);msg('Você saiu da conta.')};
+sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;showApp(!!currentUser);if(currentUser)setTimeout(()=>loadAll().catch(e=>msg('Erro ao carregar: '+e.message)),0)});
+resetMealForm();resetDrinkForm();$('#mealFrom').value=today();$('#mealTo').value=today();$('#drinkFrom').value=today();$('#drinkTo').value=today();
+loadAll().then(()=>msg('Conectado ao NutriTrack.')).catch(e=>msg('Falha ao carregar: '+e.message));
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+</script>
+</body></html>
