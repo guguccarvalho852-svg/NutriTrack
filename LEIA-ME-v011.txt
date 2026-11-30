@@ -1,0 +1,22 @@
+NutriTrack v0.11 — Banco de alimentos
+
+INSTALAÇÃO
+1. Extraia este ZIP. Os arquivos estão diretamente na raiz.
+2. No repositório GitHub, substitua index.html e sw.js pelos desta versão.
+3. Mantenha seu config.js atual, manifest.webmanifest e a pasta supabase.
+4. Não execute SQL: esta versão não altera tabelas existentes.
+5. Faça commit das alterações e aguarde o GitHub Pages publicar.
+6. Abra o site com ?v=011 no final do endereço e atualize com Ctrl+Shift+R.
+
+NOVIDADES
+- Banco de alimentos com pesquisa por nome e categoria.
+- Informações de referência por 100 g: energia, proteínas, carboidratos e gorduras.
+- Campo de porção em gramas e cálculo proporcional de kcal.
+- Envio do alimento selecionado diretamente para o formulário de refeição.
+- Favoritos e cadastro de alimentos personalizados.
+
+IMPORTANTE
+- O catálogo inicial é uma referência educativa aproximada. Marca, receita, variedade e preparo alteram os valores.
+- O catálogo personalizado e os favoritos ficam salvos no navegador/dispositivo atual, não sincronizados com a conta.
+- O registro atual de refeições salva nome, gramas e kcal na estrutura já existente. Os macros são exibidos como referência no catálogo, mas ainda não são gravados no histórico.
+- Nenhum dado, tabela ou chave do Supabase precisa ser apagado ou substituído.

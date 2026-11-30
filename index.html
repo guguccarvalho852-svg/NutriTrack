@@ -37,6 +37,11 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 .eyebrow{display:block;color:#278b75;font-size:10px;font-weight:850;letter-spacing:1.5px;margin-bottom:6px}
 @media(max-width:700px){.dashboard-analytics{padding:16px}.dashboard-analytics .itemhead{display:block}.dashboard-analytics .chart-key{margin-top:8px}.data-table{font-size:12px}.data-table th,.data-table td{padding:10px 11px}}
 
+
+/* v0.11 — banco de alimentos */
+.foodbank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px;margin-top:16px}.food-card{border:1px solid var(--line);border-radius:17px;padding:15px;background:linear-gradient(145deg,#fff,#f7fbfa);display:flex;flex-direction:column;gap:9px;min-width:0}.food-card h3{margin:0;font-size:14px}.food-card .food-meta{font-size:11px;color:var(--muted)}.food-macros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.food-macros span{background:#eff7f7;border-radius:9px;padding:7px 4px;text-align:center;font-size:10px;color:#577080}.food-macros b{display:block;color:var(--navy);font-size:12px}.food-card-bottom{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:end;margin-top:auto}.food-card-bottom label{margin:0;font-size:10px}.food-card-bottom input{padding:9px 10px}.foodbank-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.favorite-toggle{display:flex;align-items:center;gap:7px;margin:0!important}.favorite-toggle input{width:auto}.food-fav{align-self:flex-end;background:transparent!important;color:#d59b32!important;padding:4px 8px!important;box-shadow:none!important;border:0!important}.food-empty{grid-column:1/-1;padding:24px;text-align:center;border:1px dashed #cadbdc;border-radius:15px;color:var(--muted)}
+@media(max-width:680px){.foodbank-grid{grid-template-columns:1fr}.foodbank-tools{align-items:flex-start;flex-direction:column}.food-card-bottom{grid-template-columns:1fr auto}}
+
 </style>
 </head>
 <body>
@@ -55,6 +60,7 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <nav class="nav" aria-label="Navegação principal">
 <button data-panel="dashboard" class="active">Visão geral</button>
 <button data-panel="meals">Alimentação</button>
+<button data-panel="foodbank">Banco de alimentos</button>
 <button data-panel="drinks">Hidratação</button>
 <button data-panel="history">Histórico</button>
 <button data-panel="reports">Relatórios</button>
@@ -87,7 +93,7 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <div><label>Horário</label><input id="mealTime" type="time"></div>
 <div><label>Tipo</label><select id="mealType"><option>Café da manhã</option><option>Almoço</option><option>Lanche</option><option>Jantar</option><option>Outro</option></select></div>
 </div>
-<label>Alimentos desta refeição</label>
+<div class="itemhead"><label>Alimentos desta refeição</label><button type="button" class="secondary smallbtn" onclick="goPanel('foodbank')">Buscar no banco de alimentos</button></div>
 <div id="foodRows"></div>
 <button type="button" class="secondary" id="addFood">+ Adicionar alimento</button>
 <label>Observações (opcional)</label><textarea id="mealNotes" rows="2" placeholder="Ex.: preparado em casa"></textarea>
@@ -95,6 +101,21 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <p class="muted">Informe as calorias se souber. Caso não saiba, deixe em branco; o aplicativo não inventará valores nutricionais.</p>
 </div>
 <div class="card"><h2>Refeições recentes</h2><div id="recentMeals" class="small">Carregando...</div></div>
+</section>
+
+<section id="panel-foodbank" class="panel hidden">
+ <div class="card">
+  <span class="eyebrow">CATÁLOGO NUTRICIONAL</span><h2>Banco de alimentos</h2>
+  <p class="muted">Pesquise alimentos comuns, consulte valores aproximados por 100 g e envie uma porção diretamente para o registro da refeição.</p>
+  <div class="grid"><div><label for="foodSearch">Buscar alimento</label><input id="foodSearch" type="search" placeholder="Ex.: arroz, banana, frango..."></div><div><label for="foodCategory">Categoria</label><select id="foodCategory"><option value="all">Todas as categorias</option><option>Arroz e cereais</option><option>Feijões e leguminosas</option><option>Carnes e ovos</option><option>Leite e derivados</option><option>Frutas</option><option>Verduras e legumes</option><option>Pães e massas</option><option>Outros</option></select></div></div>
+  <div class="foodbank-tools"><label class="favorite-toggle"><input id="showFoodFavorites" type="checkbox"> Mostrar apenas favoritos</label><span class="small" id="foodResultCount">Carregando catálogo...</span></div>
+  <div id="foodBankResults" class="foodbank-grid"></div>
+ </div>
+ <div class="card"><h2>Cadastrar alimento personalizado</h2><p class="muted">Use esta opção para incluir um alimento ou produto que não esteja no catálogo. Confira o rótulo ou a fonte nutricional antes de preencher.</p>
+  <div class="grid"><div><label for="customFoodName">Nome do alimento</label><input id="customFoodName" maxlength="80" placeholder="Ex.: iogurte natural da marca X"></div><div><label for="customFoodCategory">Categoria</label><select id="customFoodCategory"><option>Outros</option><option>Arroz e cereais</option><option>Feijões e leguminosas</option><option>Carnes e ovos</option><option>Leite e derivados</option><option>Frutas</option><option>Verduras e legumes</option><option>Pães e massas</option></select></div><div><label for="customFoodKcal">Calorias por 100 g (kcal)</label><input id="customFoodKcal" type="number" min="0" max="1000" step="0.1"></div><div><label for="customFoodProtein">Proteínas (g)</label><input id="customFoodProtein" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodCarbs">Carboidratos (g)</label><input id="customFoodCarbs" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodFat">Gorduras (g)</label><input id="customFoodFat" type="number" min="0" max="100" step="0.1"></div></div>
+  <button id="saveCustomFood" type="button">Adicionar ao meu catálogo</button>
+ </div>
+ <div class="notice">Os valores do catálogo são referências aproximadas por 100 g. A variedade, marca, receita e modo de preparo podem alterar os nutrientes. Para produtos embalados, prefira os dados do rótulo.</div>
 </section>
 
 <section id="panel-drinks" class="panel hidden">
@@ -202,6 +223,53 @@ import {SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY} from './config.js';
 const sb=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=s=>document.querySelector(s), today=()=>new Date().toLocaleDateString('en-CA');
 let currentUser=null, mealsCache=[], itemsCache={}, drinksCache=[];
+
+const FOOD_BASE=[
+{id:'arroz-branco',name:'Arroz branco cozido',category:'Arroz e cereais',kcal:128,p:2.5,c:28.1,f:0.2},
+{id:'arroz-integral',name:'Arroz integral cozido',category:'Arroz e cereais',kcal:124,p:2.6,c:25.8,f:1.0},
+{id:'aveia',name:'Aveia em flocos',category:'Arroz e cereais',kcal:394,p:13.9,c:66.6,f:8.5},
+{id:'feijao-carioca',name:'Feijão carioca cozido',category:'Feijões e leguminosas',kcal:76,p:4.8,c:13.6,f:0.5},
+{id:'feijao-preto',name:'Feijão preto cozido',category:'Feijões e leguminosas',kcal:77,p:4.5,c:14.0,f:0.5},
+{id:'lentilha',name:'Lentilha cozida',category:'Feijões e leguminosas',kcal:93,p:6.3,c:16.3,f:0.5},
+{id:'frango-grelhado',name:'Peito de frango grelhado',category:'Carnes e ovos',kcal:159,p:32.0,c:0,f:2.5},
+{id:'carne-moida',name:'Carne bovina moída cozida',category:'Carnes e ovos',kcal:212,p:26.7,c:0,f:10.9},
+{id:'ovo-cozido',name:'Ovo cozido',category:'Carnes e ovos',kcal:146,p:13.3,c:0.6,f:9.5},
+{id:'tilapia',name:'Tilápia grelhada',category:'Carnes e ovos',kcal:128,p:26.0,c:0,f:2.7},
+{id:'leite-integral',name:'Leite integral',category:'Leite e derivados',kcal:61,p:3.2,c:4.7,f:3.3},
+{id:'iogurte-natural',name:'Iogurte natural integral',category:'Leite e derivados',kcal:51,p:4.1,c:1.9,f:3.0},
+{id:'queijo-minas',name:'Queijo minas frescal',category:'Leite e derivados',kcal:264,p:17.4,c:3.2,f:20.2},
+{id:'banana',name:'Banana-prata',category:'Frutas',kcal:98,p:1.3,c:26.0,f:0.1},
+{id:'maca',name:'Maçã com casca',category:'Frutas',kcal:56,p:0.3,c:15.2,f:0},
+{id:'laranja',name:'Laranja-pera',category:'Frutas',kcal:37,p:1.0,c:8.9,f:0.1},
+{id:'mamao',name:'Mamão papaia',category:'Frutas',kcal:40,p:0.5,c:10.4,f:0.1},
+{id:'abacate',name:'Abacate',category:'Frutas',kcal:96,p:1.2,c:6.0,f:8.4},
+{id:'brocolis',name:'Brócolis cozido',category:'Verduras e legumes',kcal:25,p:2.1,c:4.4,f:0.5},
+{id:'cenoura',name:'Cenoura cozida',category:'Verduras e legumes',kcal:30,p:0.8,c:6.7,f:0.2},
+{id:'batata-doce',name:'Batata-doce cozida',category:'Verduras e legumes',kcal:77,p:0.6,c:18.4,f:0.1},
+{id:'batata-inglesa',name:'Batata inglesa cozida',category:'Verduras e legumes',kcal:52,p:1.2,c:11.9,f:0},
+{id:'tomate',name:'Tomate cru',category:'Verduras e legumes',kcal:15,p:1.1,c:3.1,f:0.2},
+{id:'alface',name:'Alface',category:'Verduras e legumes',kcal:11,p:1.3,c:1.7,f:0.2},
+{id:'pao-frances',name:'Pão francês',category:'Pães e massas',kcal:300,p:8.0,c:58.6,f:3.1},
+{id:'macarrao-cozido',name:'Macarrão cozido',category:'Pães e massas',kcal:157,p:5.8,c:30.9,f:0.9},
+{id:'tapioca',name:'Tapioca (goma hidratada)',category:'Pães e massas',kcal:230,p:0.2,c:57.0,f:0},
+{id:'amendoim',name:'Amendoim torrado',category:'Outros',kcal:606,p:22.5,c:18.7,f:54.0},
+{id:'azeite',name:'Azeite de oliva',category:'Outros',kcal:884,p:0,c:0,f:100}
+];
+const foodStorageKey='nutritrack-foodbank-v011';
+function getFoodCatalog(){try{return [...FOOD_BASE,...JSON.parse(localStorage.getItem(foodStorageKey)||'[]')]}catch{return [...FOOD_BASE]}}
+function getFoodFavorites(){try{return JSON.parse(localStorage.getItem(foodStorageKey+'-fav')||'[]')}catch{return []}}
+function renderFoodBank(){
+ const target=$('#foodBankResults');if(!target)return;
+ const q=($('#foodSearch').value||'').trim().toLocaleLowerCase('pt-BR'),cat=$('#foodCategory').value,favs=getFoodFavorites(),onlyFav=$('#showFoodFavorites').checked;
+ const foods=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||f.category===cat)&&(!onlyFav||favs.includes(f.id)));
+ $('#foodResultCount').textContent=`${foods.length} alimento(s) encontrado(s)`;target.replaceChildren();
+ if(!foods.length){target.innerHTML='<div class="food-empty">Nenhum alimento encontrado. Tente outro termo ou cadastre um alimento personalizado.</div>';return}
+ foods.forEach(f=>{const card=document.createElement('article');card.className='food-card';const top=document.createElement('div');top.className='itemhead';const info=document.createElement('div');const title=document.createElement('h3');title.textContent=f.name;const meta=document.createElement('div');meta.className='food-meta';meta.textContent=f.category+' · por 100 g';info.append(title,meta);const fav=document.createElement('button');fav.className='food-fav';fav.type='button';fav.textContent=favs.includes(f.id)?'★':'☆';fav.title='Favoritar';fav.onclick=()=>{const next=getFoodFavorites();const i=next.indexOf(f.id);if(i>=0)next.splice(i,1);else next.push(f.id);localStorage.setItem(foodStorageKey+'-fav',JSON.stringify(next));renderFoodBank()};top.append(info,fav);
+ const macros=document.createElement('div');macros.className='food-macros';[['kcal',f.kcal+''],['Prot.',f.p+' g'],['Carb.',f.c+' g'],['Gord.',f.f+' g']].forEach(([l,v])=>{const el=document.createElement('span');el.innerHTML=`${l}<b>${v}</b>`;macros.append(el)});
+ const bottom=document.createElement('div');bottom.className='food-card-bottom';const wrap=document.createElement('div');const lab=document.createElement('label');lab.textContent='Porção em gramas';const grams=document.createElement('input');grams.type='number';grams.min='1';grams.max='2000';grams.step='1';grams.value='100';wrap.append(lab,grams);const add=document.createElement('button');add.type='button';add.className='smallbtn';add.textContent='Adicionar';add.onclick=()=>{const g=Number(grams.value);if(!Number.isFinite(g)||g<=0||g>2000){msg('Informe uma porção entre 1 e 2.000 g.');return}const kcal=Math.round(f.kcal*g/100);goPanel('meals');addFoodRow({food_name:f.name,quantity_g:g,calories_kcal:kcal});msg(`${f.name} adicionado à refeição. Revise a porção e salve.`);window.scrollTo({top:0,behavior:'smooth'})};bottom.append(wrap,add);card.append(top,macros,bottom);target.append(card)});
+}
+function saveCustomFood(){const name=$('#customFoodName').value.trim(),kcal=Number($('#customFoodKcal').value),p=Number($('#customFoodProtein').value||0),c=Number($('#customFoodCarbs').value||0),f=Number($('#customFoodFat').value||0);if(!name||$('#customFoodKcal').value===''||![kcal,p,c,f].every(Number.isFinite)||kcal<0||kcal>1000||[p,c,f].some(x=>x<0||x>100)){msg('Preencha nome e valores nutricionais válidos por 100 g.');return}const custom=(()=>{try{return JSON.parse(localStorage.getItem(foodStorageKey)||'[]')}catch{return []}})();custom.push({id:'custom-'+Date.now(),name,category:$('#customFoodCategory').value,kcal,p,c,f});localStorage.setItem(foodStorageKey,JSON.stringify(custom));['customFoodName','customFoodKcal','customFoodProtein','customFoodCarbs','customFoodFat'].forEach(id=>$('#'+id).value='');renderFoodBank();msg('Alimento adicionado ao catálogo deste dispositivo.');}
+
 function msg(t){$('#status').textContent=t}
 function showApp(on){$('#auth').classList.toggle('hidden',on);$('#app').classList.toggle('hidden',!on)}
 function localTime(){return new Date().toTimeString().slice(0,5)}
@@ -209,7 +277,7 @@ function goPanel(name){
  document.querySelectorAll('.panel').forEach(p=>p.classList.add('hidden'));
  $('#panel-'+name).classList.remove('hidden');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));
- if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries();
+ if(name==='history')loadHistory(); if(name==='reports'||name==='dashboard')updateSummaries(); if(name==='foodbank')renderFoodBank();
 }
 window.goPanel=goPanel;
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>goPanel(b.dataset.panel)));
@@ -426,6 +494,7 @@ $('#foodPhoto').addEventListener('change',()=>{
  $('#photoStatus').textContent='Foto selecionada. A análise por IA ainda não está ativada; a imagem permanece apenas nesta prévia do navegador.';
 });
 $('#saveProfile').onclick=()=>saveProfile().catch(e=>msg('Falha ao salvar perfil: '+e.message));
+$('#foodSearch').addEventListener('input',renderFoodBank);$('#foodCategory').addEventListener('change',renderFoodBank);$('#showFoodFavorites').addEventListener('change',renderFoodBank);$('#saveCustomFood').onclick=saveCustomFood;
 $('#savePreferences').onclick=()=>savePreferences().catch(e=>msg('Falha ao salvar preferências: '+e.message));
 
 $('#addFood').onclick=()=>addFoodRow();$('#saveMeal').onclick=()=>saveMeal().catch(e=>msg('Falha: '+e.message));
