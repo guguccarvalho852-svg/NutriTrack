@@ -1,0 +1,19 @@
+NUTRITRACK v0.12.1 — FILTRO DE ALIMENTOS PROTEICOS
+
+O QUE MUDOU
+- Novo filtro “Alimentos proteicos”, que reúne alimentos já existentes na TACO por correspondência de nomes (carnes, aves, peixes, ovos, laticínios, soja, leguminosas e oleaginosas).
+- Não duplica os 597 alimentos nem altera seus valores de composição.
+- Novo tipo de categoria para cadastrar produtos proteicos embalados, como whey protein, usando os dados do rótulo específico.
+- Aviso de que produtos variam por marca e sabor e que o cadastro não é recomendação de consumo.
+
+PRECISÃO
+- Os valores dos alimentos naturais continuam vindo da TACO 4ª edição, NEPA/UNICAMP.
+- Não foi inserido um valor universal de whey: isso seria impreciso, pois a composição muda conforme marca, sabor e formulação.
+- Para produto embalado, use os valores do rótulo exato. A tela de cadastro atual aceita valores por 100 g; se o rótulo informar porção diferente, converta antes de cadastrar ou envie o rótulo para conferência.
+
+INSTALAÇÃO
+1. Extraia o ZIP.
+2. No GitHub, substitua index.html e sw.js.
+3. Preserve config.js, manifest.webmanifest e a pasta supabase.
+4. Não execute SQL.
+5. Faça commit e abra o site com ?v=0121; pressione Ctrl+Shift+R.

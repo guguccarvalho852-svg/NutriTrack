@@ -106,13 +106,13 @@ input,select,textarea{width:100%;padding:12px 14px;border:1px solid #dce7ec;bord
 <section id="panel-foodbank" class="panel hidden">
  <div class="card">
   <span class="eyebrow">CATÁLOGO NUTRICIONAL</span><h2>Banco de alimentos</h2>
-  <p class="muted">Pesquise entre 597 alimentos da Tabela Brasileira de Composição de Alimentos (TACO), consulte nutrientes por 100 g e envie uma porção diretamente para a refeição.</p>
-  <div class="grid"><div><label for="foodSearch">Buscar alimento</label><input id="foodSearch" type="search" placeholder="Ex.: arroz, banana, frango..."></div><div><label for="foodCategory">Categoria</label><select id="foodCategory"><option value="all">Todas as categorias</option></select></div></div>
+  <p class="muted">Pesquise entre 597 alimentos da Tabela Brasileira de Composição de Alimentos (TACO), filtre opções proteicas como carnes, ovos, laticínios e leguminosas, consulte nutrientes por 100 g e envie uma porção diretamente para a refeição.</p>
+  <div class="grid"><div><label for="foodSearch">Buscar alimento</label><input id="foodSearch" type="search" placeholder="Ex.: arroz, banana, frango..."></div><div><label for="foodCategory">Categoria</label><select id="foodCategory"><option value="all">Todas as categorias</option><option value="__proteicos__">Alimentos proteicos</option></select></div></div>
   <div class="foodbank-tools"><label class="favorite-toggle"><input id="showFoodFavorites" type="checkbox"> Mostrar apenas favoritos</label><span class="small" id="foodResultCount">Carregando catálogo...</span></div>
   <div id="foodBankResults" class="foodbank-grid"></div>
  </div>
  <div class="card"><h2>Cadastrar alimento personalizado</h2><p class="muted">Use esta opção para incluir um alimento ou produto que não esteja no catálogo. Confira o rótulo ou a fonte nutricional antes de preencher.</p>
-  <div class="grid"><div><label for="customFoodName">Nome do alimento</label><input id="customFoodName" maxlength="80" placeholder="Ex.: iogurte natural da marca X"></div><div><label for="customFoodCategory">Categoria</label><select id="customFoodCategory"><option>Outros</option><option>Arroz e cereais</option><option>Feijões e leguminosas</option><option>Carnes e ovos</option><option>Leite e derivados</option><option>Frutas</option><option>Verduras e legumes</option><option>Pães e massas</option></select></div><div><label for="customFoodKcal">Calorias por 100 g (kcal)</label><input id="customFoodKcal" type="number" min="0" max="1000" step="0.1"></div><div><label for="customFoodProtein">Proteínas (g)</label><input id="customFoodProtein" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodCarbs">Carboidratos (g)</label><input id="customFoodCarbs" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodFat">Gorduras (g)</label><input id="customFoodFat" type="number" min="0" max="100" step="0.1"></div></div>
+  <div class="grid"><div><label for="customFoodName">Nome do alimento</label><input id="customFoodName" maxlength="80" placeholder="Ex.: iogurte natural da marca X"></div><div><label for="customFoodCategory">Categoria</label><select id="customFoodCategory"><option>Outros</option><option>Arroz e cereais</option><option>Feijões e leguminosas</option><option>Carnes e ovos</option><option>Leite e derivados</option><option>Produtos proteicos (dados do rótulo)</option><option>Frutas</option><option>Verduras e legumes</option><option>Pães e massas</option></select></div><p class="muted small">Para whey protein e outros produtos embalados, cadastre os valores exatamente conforme o rótulo do produto. A composição muda por marca e sabor; não use um valor genérico. Este cadastro serve apenas para registrar informações nutricionais, não é recomendação de consumo.</p><div><label for="customFoodKcal">Calorias por 100 g (kcal)</label><input id="customFoodKcal" type="number" min="0" max="1000" step="0.1"></div><div><label for="customFoodProtein">Proteínas (g)</label><input id="customFoodProtein" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodCarbs">Carboidratos (g)</label><input id="customFoodCarbs" type="number" min="0" max="100" step="0.1"></div><div><label for="customFoodFat">Gorduras (g)</label><input id="customFoodFat" type="number" min="0" max="100" step="0.1"></div></div>
   <button id="saveCustomFood" type="button">Adicionar ao meu catálogo</button>
  </div>
  <div class="notice">Os valores do catálogo são referências aproximadas por 100 g. A variedade, marca, receita e modo de preparo podem alterar os nutrientes. Para produtos embalados, prefira os dados do rótulo.</div>
@@ -241,8 +241,7 @@ async function loadTacoIndex(){
  tacoIndex=rows.map(x=>({id:`taco-${x.id}`,tacoId:Number(x.id),name:x.description,category:tacoCategoryLabel(x.category),source:TACO_SOURCE}));
  const select=$('#foodCategory');
  const selected=select.value;
- select.replaceChildren(new Option('Todas as categorias','all'));
- [...new Set([...tacoIndex.map(x=>x.category),...customFoodsCache.map(x=>x.category)])].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(c=>select.add(new Option(c,c)));
+ select.replaceChildren(new Option('Todas as categorias','all'),new Option('Alimentos proteicos','__proteicos__'));  [...new Set([...tacoIndex.map(x=>x.category),...customFoodsCache.map(x=>x.category)])].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(c=>select.add(new Option(c,c)));
  select.value=[...select.options].some(o=>o.value===selected)?selected:'all';
  $('#foodResultCount').textContent=`${tacoIndex.length} alimentos na base TACO`;
 }
@@ -275,7 +274,8 @@ async function renderFoodBank(){
  try{
  if(!tacoIndex.length)await loadTacoIndex();
  const q=($('#foodSearch').value||'').trim().toLocaleLowerCase('pt-BR'),cat=$('#foodCategory').value,favs=getFoodFavorites(),onlyFav=$('#showFoodFavorites').checked;
- const filtered=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||f.category===cat)&&(!onlyFav||favs.includes(f.id)));
+ const isProteinFood=f=>/frango|galinha|peru|carne|patinho|alcatra|cox[aã]o|peixe|atum|sardinha|til[aá]pia|bacalhau|ovo|clara|gema|leite|queijo|ricota|iogurte|coalhada|soja|tofu|tempeh|lentilha|gr[aã]o.?de.?bico|ervilha|feij[aã]o|amendoim|castanha|whey|prote[ií]na/i.test(f.name);
+ const filtered=getFoodCatalog().filter(f=>(!q||f.name.toLocaleLowerCase('pt-BR').includes(q))&&(cat==='all'||(cat==='__proteicos__'?isProteinFood(f):f.category===cat))&&(!onlyFav||favs.includes(f.id)));
  const start=(tacoPage-1)*TACO_PAGE_SIZE, page=filtered.slice(start,start+TACO_PAGE_SIZE);
  $('#foodResultCount').textContent=`${filtered.length} alimento(s) · exibindo ${Math.min(start+page.length,filtered.length)} de ${filtered.length}`;target.replaceChildren();
  if(!page.length){const empty=document.createElement('div');empty.className='food-empty';empty.textContent='Nenhum alimento encontrado. Tente outro termo ou cadastre um alimento personalizado.';target.append(empty);return}
